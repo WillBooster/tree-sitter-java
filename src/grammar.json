@@ -6271,11 +6271,11 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_missing_constant_guard_marker"
+          "name": "pattern_required_for_switch_guard"
         }
       ]
     },
-    "_missing_constant_guard_marker": {
+    "pattern_required_for_switch_guard": {
       "type": "TOKEN",
       "content": {
         "type": "PATTERN",
