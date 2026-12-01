@@ -674,7 +674,7 @@ module.exports = unicodeGrammar(grammar({
     switch_label: $ => choice(
       prec.dynamic(1, seq('case', $.null_literal, ',', 'default')),
       seq('case', commaSep1($.pattern), optional($.guard)),
-      seq('case', commaSep1($.expression)),
+      seq('case', commaSep1($.expression), optional($._invalid_constant_guard)),
       'default',
     ),
 
@@ -697,6 +697,13 @@ module.exports = unicodeGrammar(grammar({
     underscore_pattern: _ => '_',
 
     guard: $ => seq('when', $.expression),
+
+    _invalid_constant_guard: $ => seq($._invalid_constant_guard_start, $.expression),
+
+    _invalid_constant_guard_start: $ => seq('when', $._missing_constant_guard_marker),
+
+    // An empty character class has no matching input, so every constant guard needs a missing token.
+    _missing_constant_guard_marker: _ => token(/[^\s\S]/),
 
     statement: $ => choice(
       $.declaration,
@@ -1601,7 +1608,8 @@ function unicodeGrammar(result) {
   if (sorted.join() !== SCANNER_KEYWORDS.join()) throw new Error(`KEYWORDS in src/scanner.c must list ${sorted.join(' ')}, sorted`);
   externals.push({type: 'SYMBOL', name: 'identifier'});
   for (const [name, rule] of Object.entries(rules)) {
-    if (name !== 'identifier' && (name === 'string_interpolation' || !/(string|text_block|escape|character_literal)/.test(name))) {
+    if (name === 'identifier' || name === '_missing_constant_guard_marker') continue;
+    if (name === 'string_interpolation' || !/(string|text_block|escape|character_literal)/.test(name)) {
       rules[name] = expandUnicodeRule(rule, rule.type === 'STRING');
     }
   }
