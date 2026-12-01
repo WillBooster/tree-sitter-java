@@ -1751,42 +1751,18 @@ switch (c) {
         (block)))))
 
 ================================================================================
-switch with guarded case
+Constants cannot take a switch guard
+:error
 ================================================================================
 
 switch (c) {
-    case 1 when true -> {
-    }
-    case 2 when f("hi") == "foo" -> {
-    }
+    case 1 when true -> {}
+    case 2 -> {}
 }
 
---------------------------------------------------------------------------------
+---
 
-(program
-  (switch_expression
-    (parenthesized_expression
-      (identifier))
-    (switch_block
-      (switch_rule
-        (switch_label
-          (decimal_integer_literal)
-          (guard
-            (true)))
-        (block))
-      (switch_rule
-        (switch_label
-          (decimal_integer_literal)
-          (guard
-            (binary_expression
-              (method_invocation
-                (identifier)
-                (argument_list
-                  (string_literal
-                    (string_fragment))))
-              (string_literal
-                (string_fragment)))))
-        (block)))))
+(ERROR)
 
 ================================================================================
 switch with complex type

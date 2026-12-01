@@ -41,6 +41,14 @@ test('recovers from malformed record components in linear time', { timeout: 60_0
   expectLinearParsing(malformedRecordSource(500), malformedRecordSource(5000));
 });
 
+test.each([' -> {}', ': break;'])(
+  'recovers from constant switch guards in linear time with %s',
+  { timeout: 60_000 },
+  (ending) => {
+    expectLinearParsing(constantGuardSource(200, ending), constantGuardSource(2000, ending));
+  }
+);
+
 test('parses repeated array dimensions in linear time', { timeout: 60_000 }, () => {
   const small = `class C { int${'[]'.repeat(500)} value; }`;
   const large = `class C { int${'[]'.repeat(5000)} value; }`;
@@ -85,6 +93,11 @@ test('recovers from an unterminated long text block in linear time', { timeout: 
 
 function longLiteralSource(length: number): string {
   return `class C { String text = "${'a'.repeat(length)}"; String block = """\n${`${'b'.repeat(99)}\n`.repeat(length / 100)}"""; }`;
+}
+
+function constantGuardSource(count: number, ending: string): string {
+  const labels = Array.from({ length: count }, (_, index) => `case ${index} when true${ending}`).join('\n');
+  return `class C { void f(int n) { switch (n) {\n${labels}\n} } }`;
 }
 
 function malformedRecordSource(count: number): string {

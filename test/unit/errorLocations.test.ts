@@ -14,6 +14,8 @@ for (const [name, statement] of [
   ['a character literal with two characters', "char letter = 'ab';"],
   ['an else after an empty statement', 'if (true) {}; else {}'],
   ['a try without catch or finally', 'try {}'],
+  ['a constant guard before an arrow', 'switch (1) { case 1 when true -> {} case 2 -> {} }'],
+  ['a constant guard before a colon', 'switch (1) { case 1, 2 when true: break; case 3: break; }'],
 ] as const) {
   test(`reports ${name} on its own line`, () => {
     const source = `class Main {\n  public static void main(String[] args) {\n    ${statement}\n  }\n\n}\n`;
