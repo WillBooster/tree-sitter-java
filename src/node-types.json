@@ -3754,6 +3754,10 @@
         {
           "type": "pattern",
           "named": true
+        },
+        {
+          "type": "pattern_required_for_switch_guard",
+          "named": true
         }
       ]
     }
@@ -4688,6 +4692,10 @@
   {
     "type": "package",
     "named": false
+  },
+  {
+    "type": "pattern_required_for_switch_guard",
+    "named": true
   },
   {
     "type": "permits",
