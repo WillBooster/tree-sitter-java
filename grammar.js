@@ -673,13 +673,8 @@ module.exports = unicodeGrammar(grammar({
 
     switch_label: $ => choice(
       prec.dynamic(1, seq('case', $.null_literal, ',', 'default')),
-      seq('case',
-        choice(
-          commaSep1($.pattern),
-          commaSep1($.expression),
-        ),
-        optional($.guard),
-      ),
+      seq('case', commaSep1($.pattern), optional($.guard)),
+      seq('case', commaSep1($.expression)),
       'default',
     ),
 
