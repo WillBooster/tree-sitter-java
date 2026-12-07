@@ -120,8 +120,6 @@ Run `bun run build/ci` and commit the updated `src/` files after changing any of
 
 - `grammar.js`
 - `tree-sitter.json`
-- `test/corpus/`
-- Git-tracked files in `examples/` — stage additions or removals with `git add -A examples` before regenerating
 - `willbooster-tree-sitter` in `Cargo.lock` — keep `@willbooster/web-tree-sitter` in `package.json` at the same version
 
 Run `script/parse-examples` to update `script/known-failures.txt` when a grammar change or a moved commit pin in `script/parse-examples` changes which real-world Java files fail to parse.
