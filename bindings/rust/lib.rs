@@ -1,9 +1,9 @@
 //! This crate provides Java language support for the [tree-sitter] parsing library.
 //!
-//! The parser carries the ABI number of the WillBooster fork (`0x5742000e`) and is tested with the
-//! [`willbooster-tree-sitter`] runtime 33.3.1 (depend on it as
-//! `tree-sitter = { package = "willbooster-tree-sitter", version = "33.3.1" }`). Runtimes that do not support that ABI,
-//! including upstream's `tree-sitter` crate and WillBooster runtimes prior to 23.1.0, reject it with a `LanguageError`.
+//! The parser carries the ABI number of the WillBooster fork (`0x57420015`) and is tested with the
+//! [`willbooster-tree-sitter`] runtime 33.4.0 (depend on it as
+//! `tree-sitter = { package = "willbooster-tree-sitter", version = "33.4.0" }`). Runtimes that do not support that ABI,
+//! including upstream's `tree-sitter` crate and WillBooster runtimes prior to 33.4.0, reject it with a `LanguageError`.
 //!
 //! Typically, you will use the [`LANGUAGE`] constant to add this language to a
 //! tree-sitter [`Parser`], and then use the parser to parse some code:
@@ -19,7 +19,7 @@
 //! assert!(!tree.root_node().has_error());
 //! ```
 //!
-//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/33.3.1/tree_sitter/struct.Parser.html
+//! [`Parser`]: https://docs.rs/willbooster-tree-sitter/33.4.0/tree_sitter/struct.Parser.html
 //! [tree-sitter]: https://tree-sitter.github.io/
 //! [`willbooster-tree-sitter`]: https://crates.io/crates/willbooster-tree-sitter
 
