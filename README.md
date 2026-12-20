@@ -24,7 +24,7 @@ named `modifier` nodes; annotations retain their own nodes.
 Postfix updates appear inside surrounding cast or unary nodes. An `update_expression` has a primary expression as its operand.
 
 The parser ships as compact tables under the [WillBooster/tree-sitter](https://github.com/WillBooster/tree-sitter)
-fork's ABI (`0x57420015`). This package is tested with runtime 33.4.0. Runtimes that do not support that ABI, including
+fork's ABI (`0x57420015`). This package is tested with runtime 36.0.3. Runtimes that do not support that ABI, including
 upstream's tree-sitter and WillBooster runtimes prior to 33.4.0, reject the parser.
 
 ## Support Scope
@@ -40,7 +40,7 @@ error recovery produces may change; such changes are released as new major versi
 ## Usage
 
 The npm package ships `tree-sitter-java.wasm` for
-[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) versions 33.4.0 through 33.x, which run in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
+[@willbooster/web-tree-sitter](https://www.npmjs.com/package/@willbooster/web-tree-sitter) versions 33.4.0 through 33.x or 36.0.3 through 36.x, which run in Node.js, Bun, browsers, and Cloudflare Workers. In Node.js and Bun, load the grammar from its path:
 
 ```js
 import { fileURLToPath } from 'node:url';
@@ -89,7 +89,7 @@ In Rust, depend on the [crate](https://crates.io/crates/willbooster-tree-sitter-
 fuzzed with:
 
 ```sh
-cargo add willbooster-tree-sitter@33.4.0 --rename tree-sitter
+cargo add willbooster-tree-sitter@36.0.3 --rename tree-sitter
 cargo add willbooster-tree-sitter-java --rename tree-sitter-java
 ```
 
