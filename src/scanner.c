@@ -171,10 +171,11 @@ static void spell_ascii(Spelling *spelling, int32_t character) {
   }
 }
 
-// Adds a character of an identifier to the spelling that a keyword comparison sees.
+// Adds a character of an identifier to the spelling that a keyword comparison sees. No keyword contains an ignorable
+// character, and `compare_keyword` relies on the spelling holding no NUL, which one would otherwise put there.
 static void spell(Spelling *spelling, int32_t character) {
   if (spelling->length > MAX_KEYWORD_LENGTH) return;
-  if (character >= 0 && character < 0x80) {
+  if (character >= 0 && character < 0x80 && !ascii_ignorable(character)) {
     spell_ascii(spelling, character);
   } else {
     spelling->length = SPELLING_OVERFLOW;
