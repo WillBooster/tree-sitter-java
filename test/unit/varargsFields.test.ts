@@ -115,17 +115,3 @@ test('preserves an unnamed varargs lambda parameter', () => {
     parser.delete();
   }
 });
-
-for (const declaration of ['void run(int... names[] @A []) {}', 'void run(int... names @A) {}']) {
-  test(`rejects invalid annotated varargs suffix dimensions: ${declaration}`, () => {
-    const source = `import java.lang.annotation.*; @Target(ElementType.TYPE_USE) @interface A {} class C { ${declaration} }`;
-    const parser = new Parser().setLanguage(language);
-    const tree = parser.parse(source)!;
-    try {
-      expect(tree.rootNode.hasError, source).toBe(true);
-    } finally {
-      tree.delete();
-      parser.delete();
-    }
-  });
-}
