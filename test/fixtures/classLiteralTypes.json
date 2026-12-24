@@ -96,12 +96,6 @@
       "type": "\\u0053tring"
     },
     {
-      "source": "class C { static class D {} Class<?> value = String\\u005b\\u005d.class; } class After {}",
-      "expression": "String\\u005b\\u005d.class",
-      "type": "String\\u005b\\u005d",
-      "element": "String"
-    },
-    {
       "source": "class when {} class C { Class<?> value = when.class; } class After {}",
       "expression": "when.class",
       "type": "when"

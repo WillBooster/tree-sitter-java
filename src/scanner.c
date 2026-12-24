@@ -114,13 +114,6 @@ static bool ascii_ignorable(int32_t character) {
   return character <= 8 || (character >= 0x0e && character <= 0x1b) || character == 0x7f;
 }
 
-// Like javac, a keyword comparison skips only the ignorable characters of the Basic Multilingual Plane.
-static bool keyword_ignorable(int32_t character) {
-  if (character < 0) return false;
-  if (character < 0x80) return ascii_ignorable(character);
-  return character <= 0xffff && set_contains(IDENTIFIER_IGNORABLE, RANGE_COUNT(IDENTIFIER_IGNORABLE), character);
-}
-
 static bool identifier_part(int32_t character) {
   if (character < 0) return false;
   if (character < 0x80) return ascii_identifier_part(character) || ascii_ignorable(character);
@@ -178,11 +171,11 @@ static void spell_ascii(Spelling *spelling, int32_t character) {
   }
 }
 
-// Adds a character of an identifier to the spelling that a keyword comparison sees.
+// Adds a character of an identifier to the spelling that a keyword comparison sees. No keyword contains an ignorable
+// character, and `compare_keyword` relies on the spelling holding no NUL, which one would otherwise put there.
 static void spell(Spelling *spelling, int32_t character) {
   if (spelling->length > MAX_KEYWORD_LENGTH) return;
-  if (spelling->length > 0 && keyword_ignorable(character)) return;
-  if (character >= 0 && character < 0x80) {
+  if (character >= 0 && character < 0x80 && !ascii_ignorable(character)) {
     spell_ascii(spelling, character);
   } else {
     spelling->length = SPELLING_OVERFLOW;
@@ -215,7 +208,7 @@ static bool is_keyword(const Spelling *spelling) {
 
 // Reads the next character of an identifier, or marks the end of the identifier before it and returns false;
 // `character` is then the character that ends it, if it could be read.
-static bool next_identifier_part(TSLexer *lexer, Translation *state, int32_t *character, bool *encoded) {
+static bool next_identifier_part(TSLexer *lexer, Translation *state, int32_t *character) {
   bool escaped = lexer->lookahead == '\\';
   if (escaped) {
     lexer->mark_end(lexer);
@@ -224,12 +217,12 @@ static bool next_identifier_part(TSLexer *lexer, Translation *state, int32_t *ch
     *character = lexer->lookahead;
   }
   bool part = identifier_part(*character) && (escaped || *character != 0 || !lexer->eof(lexer));
-  if (escaped) {
-    *encoded |= part;
-  } else if (part) {
-    lexer->advance(lexer, false);
-  } else {
-    lexer->mark_end(lexer);
+  if (!escaped) {
+    if (part) {
+      lexer->advance(lexer, false);
+    } else {
+      lexer->mark_end(lexer);
+    }
   }
   return part;
 }
@@ -246,19 +239,18 @@ static void scan_ascii_identifier_run(TSLexer *lexer, Spelling *spelling) {
 }
 
 // Reads an identifier, but leaves a word that may be a keyword, including the `non` of `non-sealed`, to the generated
-// lexer, which knows where each keyword is valid. A keyword spelled with a Unicode escape is an identifier here.
+// lexer, which knows where each keyword is valid. Keywords spelled with a Unicode escape or an ignorable character are
+// unsupported: the generated lexer reads neither, so it may split such a word at the escape.
 static bool scan_identifier(TSLexer *lexer, Translation *state, int32_t character) {
-  bool encoded = state->encoded;
   Spelling spelling;
   spelling.length = character < '_' ? SPELLING_OVERFLOW : 0;
   for (;;) {
     spell(&spelling, character);
     scan_ascii_identifier_run(lexer, &spelling);
-    if (!next_identifier_part(lexer, state, &character, &encoded)) break;
+    if (!next_identifier_part(lexer, state, &character)) break;
   }
   lexer->result_symbol = IDENTIFIER;
-  return encoded ||
-         !(is_keyword(&spelling) ||
+  return !(is_keyword(&spelling) ||
            (character == '-' && spelling.length == 3 && spelling.text[0] == 'n' && spelling.text[1] == 'o' &&
             spelling.text[2] == 'n'));
 }

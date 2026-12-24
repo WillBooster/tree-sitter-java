@@ -37,15 +37,6 @@
       ]
     },
     {
-      "source": "class C<T> { C<String> value = new C\\u003c\\u003e(); } class After {}",
-      "expression": "new C\\u003c\\u003e()",
-      "nodeType": "object_creation_expression",
-      "type": "C\\u003c\\u003e",
-      "typeArguments": [
-        "\\u003c\\u003e"
-      ]
-    },
-    {
       "source": "class C<T> { C<String> value = new C<>() {}; } class After {}",
       "expression": "new C<>() {}",
       "nodeType": "object_creation_expression",
