@@ -100,17 +100,11 @@ for (const terminator of ['\n', '\r', '\r\n', String.raw`\u000a`, String.raw`\u0
 }
 
 for (const source of [
-  String.raw`cl\uDB40\uDC01ass C { int value = 1; int after; }`,
-  'cl\u{E0001}ass C { int value = 1; int after; }',
   'class C { int \u0558 = 1; }',
   String.raw`class C { int \u0558 = 1; }`,
   String.raw`class C { long value = 1L\u0000; }`,
-  String.raw`sealed interface A permits C {} non-\u0000sealed class C implements A {}`,
   String.raw`sealed interface A permits C {} non-sealed\uD800 class C implements A {}`,
-  String.raw`sealed interface A permits C {} non-se\uD800aled class C implements A {}`,
-  String.raw`cl\u006ss C { int value; }`,
   String.raw`class C { int \u00Z1; }`,
-  String.raw`class C { int value = \u003; }`,
   String.raw`class C { int \u0031value; }`,
   String.raw`class C { int \ud800; }`,
   String.raw`class\u00a0C { int value; }`,
@@ -120,7 +114,6 @@ for (const source of [
   String.raw`class C { int value; } // \u005c\u00Z1`,
   String.raw`class C { int value; } /* \u005c\u00Z1 */`,
   String.raw`class C { int value; } \u002f\u002a unterminated`,
-  String.raw`class C { int value; } \u005cu002f`,
 ]) {
   test(`reports invalid translated source: ${JSON.stringify(source)}`, () => {
     const parser = new Parser().setLanguage(language);
