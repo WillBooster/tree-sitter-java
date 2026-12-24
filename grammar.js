@@ -625,10 +625,7 @@ module.exports = scannerIdentifierGrammar(grammar({
 
     switch_block: $ => seq(
       '{',
-      choice(
-        repeat($.switch_block_statement_group),
-        repeat($.switch_rule),
-      ),
+      repeat(choice($.switch_block_statement_group, $.switch_rule)),
       '}',
     ),
 

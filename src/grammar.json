@@ -4718,23 +4718,20 @@
           "value": "{"
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "REPEAT",
-              "content": {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
                 "type": "SYMBOL",
                 "name": "switch_block_statement_group"
-              }
-            },
-            {
-              "type": "REPEAT",
-              "content": {
+              },
+              {
                 "type": "SYMBOL",
                 "name": "switch_rule"
               }
-            }
-          ]
+            ]
+          }
         },
         {
           "type": "STRING",
