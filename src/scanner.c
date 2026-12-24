@@ -215,7 +215,7 @@ static bool is_keyword(const Spelling *spelling) {
 
 // Reads the next character of an identifier, or marks the end of the identifier before it and returns false;
 // `character` is then the character that ends it, if it could be read.
-static bool next_identifier_part(TSLexer *lexer, Translation *state, int32_t *character, bool *encoded) {
+static bool next_identifier_part(TSLexer *lexer, Translation *state, int32_t *character) {
   bool escaped = lexer->lookahead == '\\';
   if (escaped) {
     lexer->mark_end(lexer);
@@ -224,12 +224,12 @@ static bool next_identifier_part(TSLexer *lexer, Translation *state, int32_t *ch
     *character = lexer->lookahead;
   }
   bool part = identifier_part(*character) && (escaped || *character != 0 || !lexer->eof(lexer));
-  if (escaped) {
-    *encoded |= part;
-  } else if (part) {
-    lexer->advance(lexer, false);
-  } else {
-    lexer->mark_end(lexer);
+  if (!escaped) {
+    if (part) {
+      lexer->advance(lexer, false);
+    } else {
+      lexer->mark_end(lexer);
+    }
   }
   return part;
 }
@@ -246,19 +246,18 @@ static void scan_ascii_identifier_run(TSLexer *lexer, Spelling *spelling) {
 }
 
 // Reads an identifier, but leaves a word that may be a keyword, including the `non` of `non-sealed`, to the generated
-// lexer, which knows where each keyword is valid. A keyword spelled with a Unicode escape is an identifier here.
+// lexer, which knows where each keyword is valid. The generated lexer reads no Unicode escape or ignorable character,
+// so a keyword spelled with one, which javac reads as the keyword, yields an error instead of an identifier.
 static bool scan_identifier(TSLexer *lexer, Translation *state, int32_t character) {
-  bool encoded = state->encoded;
   Spelling spelling;
   spelling.length = character < '_' ? SPELLING_OVERFLOW : 0;
   for (;;) {
     spell(&spelling, character);
     scan_ascii_identifier_run(lexer, &spelling);
-    if (!next_identifier_part(lexer, state, &character, &encoded)) break;
+    if (!next_identifier_part(lexer, state, &character)) break;
   }
   lexer->result_symbol = IDENTIFIER;
-  return encoded ||
-         !(is_keyword(&spelling) ||
+  return !(is_keyword(&spelling) ||
            (character == '-' && spelling.length == 3 && spelling.text[0] == 'n' && spelling.text[1] == 'o' &&
             spelling.text[2] == 'n'));
 }

@@ -11,8 +11,6 @@ const validSources = [
   String.raw`class C { int _\uDB40\uDC01 = 1; int after; }`,
   'class C { int cl\u{E0001}ass = 1; int after; }',
   'class C { int _\u{E0001} = 1; int after; }',
-  'class C { boolean value = tr\u0000ue; int after; }',
-  'cl\u0000ass C { int value = 1; int after; }',
   String.raw`class C { int cl\u0000assify = 1; int after; }`,
   String.raw`class C { int class\u0000Name = 1; int after; }`,
   String.raw`class C { int v\u0000alue = 1; int after; }`,
@@ -20,20 +18,10 @@ const validSources = [
   String.raw`class C { int value = 1; int after; }\u001a`,
   String.raw`class C { String value = "a"\u0020; int after; }`,
   String.raw`class C { char value = 'a'\u0020; int after; }`,
-  String.raw`\u0040Deprecated class C { int value = 1; int after; }`,
   String.raw`class C { int v\u0061r = 1; int after; }`,
-  String.raw`class C { int value = 1 \u002b 2; int after; }`,
-  String.raw`class C { int value = ((1\u003c\u003c2) \u0026 3); int after; }`,
   String.raw`class C { int v\u0061lue = 1; int after; }`,
   String.raw`class C { int \u03b1 = 1; int after; }`,
   String.raw`class C { int \ud801\udc00 = 1; int after; }`,
-  String.raw`class C \u007b int value \u003d 1\u003b int after; \u007d`,
-  String.raw`class C { int value = \u0031; int after; }`,
-  String.raw`class C { int value = 0\u0078f\u0046; int after; }`,
-  String.raw`class C { int value = 0\u00621\u0030; int after; }`,
-  String.raw`class C { int value = 0\u0037; int after; }`,
-  String.raw`class C { double value = 1\u002e5\u0065\u002b2; int after; }`,
-  String.raw`class C { double value = 0x1\u002e8\u0070\u002b2; int after; }`,
   String.raw`\u0020class\u0009C\u000c{ int value = 1; int after; }`,
   String.raw`class C { int value = 1; \u002f\u002a int hidden; \u002a\u002f int after; }`,
   String.raw`class C { int value = 1; /\u002a int hidden; *\u002f int after; }`,
@@ -68,7 +56,7 @@ for (const source of [...validSources, ...unicode17Sources]) {
       const variables = tree.rootNode.descendantsOfType('variable_declarator');
       expect(variables).toHaveLength(2);
       expect(variables[1]!.childForFieldName('name')?.text).toBe('after');
-      const assignment = source.match(/ (?:=|\\u003d) /)!;
+      const assignment = source.match(/ = /)!;
       const expectedName = source.slice(0, assignment.index).split(' ').at(-1)!;
       const name = variables[0]!.childForFieldName('name')!;
       expect(name.type).toBe('identifier');
@@ -76,7 +64,7 @@ for (const source of [...validSources, ...unicode17Sources]) {
       expect(name.startIndex).toBe(assignment.index! - expectedName.length);
       expect(name.endIndex).toBe(assignment.index);
       const value = variables[0]!.childForFieldName('value')!;
-      const literal = source.match(/(?:=|\\u003d) ([\s\S]*?)(?:\\u0020)?(?:;|\\u003b)/)![1]!;
+      const literal = source.match(/= ([\s\S]*?)(?:\\u0020)?;/)![1]!;
       expect(value.text).toBe(literal);
       const start = source.indexOf(literal, variables[0]!.childForFieldName('name')!.endIndex);
       expect(value.startIndex).toBe(start);

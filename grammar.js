@@ -13,9 +13,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const SCANNER_KEYWORDS = scannerKeywords();
-const JAVA_WORD = /^[A-Za-z_][A-Za-z0-9_-]*$/;
-// javac skips only the ignorable characters of the Basic Multilingual Plane when it compares a word with the keywords.
-const KEYWORD_IGNORABLE = characterClass(identifierIgnorableRanges().filter(([, end]) => end <= 0xffff));
 
 const DECIMAL_DIGITS = token(sep1(/[0-9]+/, /_+/));
 const DIGITS = token(choice('0', seq(/[1-9]/, optional(seq(optional(/_+/), DECIMAL_DIGITS)))));
@@ -69,7 +66,7 @@ const PREC = {
   CLASS_LITERAL: 17,
 };
 
-module.exports = unicodeGrammar(grammar({
+module.exports = scannerIdentifierGrammar(grammar({
   name: 'java',
 
   extras: $ => [
@@ -1498,7 +1495,7 @@ module.exports = unicodeGrammar(grammar({
 
     // The scanner reads identifiers and leaves the words that may be keywords to this pattern, which the generator
     // compares with the keywords.
-    identifier: _ => new RegExp(`[A-Za-z_$](?:[A-Za-z0-9_$]|${KEYWORD_IGNORABLE})*`, 'u'),
+    identifier: _ => /[A-Za-z_$][A-Za-z0-9_$]*/,
     line_comment: $ => seq($._line_comment_body, $._line_comment_end),
     block_comment: $ => seq($._block_comment_body, $._block_comment_end),
   },
@@ -1568,75 +1565,21 @@ function commaSep(rule) {
   return optional(commaSep1(rule));
 }
 
-/** Reads the ranges of `IDENTIFIER_IGNORABLE` in src/identifierRanges.h. */
-function identifierIgnorableRanges() {
-  const header = fs.readFileSync(path.join(__dirname, 'src/identifierRanges.h'), 'utf8');
-  const body = header.match(/\bIDENTIFIER_IGNORABLE\[\] = \{\n([\s\S]*?)\n\};/)[1];
-  return [...body.matchAll(/\{0x([0-9a-f]+), 0x([0-9a-f]+)\}/g)].map(([, start, end]) => [parseInt(start, 16), parseInt(end, 16)]);
-}
-
-function characterClass(ranges) {
-  return `[${ranges.map(([start, end]) => start === end ? `\\u{${start.toString(16)}}` : `\\u{${start.toString(16)}}-\\u{${end.toString(16)}}`).join('')}]`;
-}
-
 /** Reads the spellings of `KEYWORDS` in src/scanner.c. */
 function scannerKeywords() {
   const scanner = fs.readFileSync(path.join(__dirname, 'src/scanner.c'), 'utf8');
   return [...scanner.match(/\bKEYWORDS\[\] = \{([^}]*)\}/)[1].matchAll(/"([^"]+)"/g)].map(([, spelling]) => spelling);
 }
 
-/**
- * Lets a Unicode escape spell each character of the lexical rules except keywords, lets ignorable characters follow
- * each letter of a keyword, and declares identifiers as an external token, which the scanner reads.
- */
-function unicodeGrammar(result) {
-  const {rules, reserved, externals} = result.grammar;
+/** Declares identifiers as an external token, which the scanner reads. */
+function scannerIdentifierGrammar(result) {
+  const {rules, externals} = result.grammar;
   const keywords = new Set();
   for (const rule of Object.values(rules)) collectKeywords(rule, keywords);
   const sorted = [...keywords].sort();
   if (sorted.join() !== SCANNER_KEYWORDS.join()) throw new Error(`KEYWORDS in src/scanner.c must list ${sorted.join(' ')}, sorted`);
   externals.push({type: 'SYMBOL', name: 'identifier'});
-  for (const [name, rule] of Object.entries(rules)) {
-    if (name === 'identifier' || name === 'pattern_required_for_switch_guard') continue;
-    if (!/(string|text_block|escape|character_literal)/.test(name)) {
-      rules[name] = expandUnicodeRule(rule, rule.type === 'STRING');
-    }
-  }
-  for (const [name, words] of Object.entries(reserved)) {
-    reserved[name] = words.map(word => expandUnicodeRule(word, true));
-  }
   return result;
-}
-
-/**
- * @param {boolean} lexical whether the rule is a token's content or an alias's, which an alias must not wrap again
- * @param {boolean} token whether the rule is a token's content, in which a keyword spelling is no keyword
- */
-function expandUnicodeRule(rule, lexical = false, token = false) {
-  if (rule.type === 'STRING') {
-    const content = {type: 'PATTERN', value: unicodeSpelling(rule.value, !token && JAVA_WORD.test(rule.value))};
-    return lexical ? content : {type: 'ALIAS', named: false, value: rule.value, content: {type: 'TOKEN', content}};
-  }
-  if (rule.type === 'PATTERN') {
-    const atoms = rule.value.match(/\[(?:\\.|[^\]])*\]|\\.|./gu);
-    return {...rule, value: atoms.map(atom => {
-      if (/^[*+?]$/.test(atom)) return atom;
-      const predicate = new RegExp(`^(?:${atom})$`, 'u');
-      return `(?:${atom}|${encodedCharacters(predicate)})`;
-    }).join('')};
-  }
-  const nestedToken = token || rule.type === 'TOKEN' || rule.type === 'IMMEDIATE_TOKEN';
-  const nestedLexical = lexical || nestedToken || rule.type === 'ALIAS';
-  if (rule.content) return {...rule, content: expandUnicodeRule(rule.content, nestedLexical, nestedToken)};
-  if (rule.members) return {...rule, members: rule.members.map(member => expandUnicodeRule(member, nestedLexical, nestedToken))};
-  return rule;
-}
-
-/** Spells a keyword with ignorable characters after each letter, and any other string with Unicode escapes. */
-function unicodeSpelling(value, keyword) {
-  return [...value].map(character => keyword
-    ? `${character}${character === '-' ? '' : `${KEYWORD_IGNORABLE}*`}`
-    : unicodeCharacter(character)).join('');
 }
 
 /** Collects the spellings of the keywords that the identifier pattern also matches. */
@@ -1645,41 +1588,4 @@ function collectKeywords(rule, keywords) {
   if (rule.type === 'TOKEN' || rule.type === 'IMMEDIATE_TOKEN') return;
   if (rule.content) collectKeywords(rule.content, keywords);
   rule.members?.forEach(member => collectKeywords(member, keywords));
-}
-
-function unicodeCharacter(character) {
-  return `(?:${character.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}|\\\\u+${hexadecimalPattern([character.charCodeAt(0)])})`;
-}
-
-function encodedCharacters(predicate) {
-  const codes = [];
-  for (let code = 0; code <= 0x7f; code++) {
-    if (predicate.test(String.fromCodePoint(code))) codes.push(code);
-  }
-  if (!codes.length) throw new Error(`No encoded characters for ${predicate}`);
-  return `\\\\u+${hexadecimalPattern(codes)}`;
-}
-
-function hexadecimalPattern(values, shift = 12) {
-  if (shift < 0) return '';
-  const prefixes = new Map();
-  for (const value of values) {
-    const digit = (value >> shift) & 15;
-    const group = prefixes.get(digit) ?? [];
-    group.push(value);
-    prefixes.set(digit, group);
-  }
-  const suffixGroups = new Map();
-  for (const [digit, group] of prefixes) {
-    const suffix = hexadecimalPattern(group, shift - 4);
-    const digits = suffixGroups.get(suffix) ?? [];
-    const hex = digit.toString(16);
-    digits.push(hex < 'a' ? hex : hex + hex.toUpperCase());
-    suffixGroups.set(suffix, digits);
-  }
-  const alternatives = [...suffixGroups].map(([suffix, digits]) => {
-    const characters = digits.join('');
-    return (characters.length === 1 ? characters : `[${characters}]`) + suffix;
-  });
-  return alternatives.length === 1 ? alternatives[0] : `(?:${alternatives.join('|')})`;
 }
