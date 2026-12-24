@@ -114,13 +114,6 @@ static bool ascii_ignorable(int32_t character) {
   return character <= 8 || (character >= 0x0e && character <= 0x1b) || character == 0x7f;
 }
 
-// Like javac, a keyword comparison skips only the ignorable characters of the Basic Multilingual Plane.
-static bool keyword_ignorable(int32_t character) {
-  if (character < 0) return false;
-  if (character < 0x80) return ascii_ignorable(character);
-  return character <= 0xffff && set_contains(IDENTIFIER_IGNORABLE, RANGE_COUNT(IDENTIFIER_IGNORABLE), character);
-}
-
 static bool identifier_part(int32_t character) {
   if (character < 0) return false;
   if (character < 0x80) return ascii_identifier_part(character) || ascii_ignorable(character);
@@ -181,7 +174,6 @@ static void spell_ascii(Spelling *spelling, int32_t character) {
 // Adds a character of an identifier to the spelling that a keyword comparison sees.
 static void spell(Spelling *spelling, int32_t character) {
   if (spelling->length > MAX_KEYWORD_LENGTH) return;
-  if (spelling->length > 0 && keyword_ignorable(character)) return;
   if (character >= 0 && character < 0x80) {
     spell_ascii(spelling, character);
   } else {
@@ -246,8 +238,8 @@ static void scan_ascii_identifier_run(TSLexer *lexer, Spelling *spelling) {
 }
 
 // Reads an identifier, but leaves a word that may be a keyword, including the `non` of `non-sealed`, to the generated
-// lexer, which knows where each keyword is valid. The generated lexer reads no Unicode escape or ignorable character,
-// so a keyword spelled with one, which javac reads as the keyword, yields an error instead of an identifier.
+// lexer, which knows where each keyword is valid. Keywords spelled with a Unicode escape or an ignorable character are
+// unsupported: the generated lexer reads neither, so it may split such a word at the escape.
 static bool scan_identifier(TSLexer *lexer, Translation *state, int32_t character) {
   Spelling spelling;
   spelling.length = character < '_' ? SPELLING_OVERFLOW : 0;
