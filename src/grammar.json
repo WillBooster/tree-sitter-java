@@ -1532,10 +1532,6 @@
                     "name": "escape_sequence"
                   },
                   {
-                    "type": "SYMBOL",
-                    "name": "string_interpolation"
-                  },
-                  {
                     "type": "SEQ",
                     "members": [
                       {
@@ -1565,10 +1561,6 @@
                           {
                             "type": "SYMBOL",
                             "name": "escape_sequence"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "string_interpolation"
                           }
                         ]
                       }
@@ -1657,10 +1649,6 @@
                     "value": "escape_sequence"
                   },
                   {
-                    "type": "SYMBOL",
-                    "name": "string_interpolation"
-                  },
-                  {
                     "type": "SEQ",
                     "members": [
                       {
@@ -1695,10 +1683,6 @@
                             },
                             "named": true,
                             "value": "escape_sequence"
-                          },
-                          {
-                            "type": "SYMBOL",
-                            "name": "string_interpolation"
                           }
                         ]
                       }
@@ -1924,70 +1908,6 @@
           {
             "type": "STRING",
             "value": "\\"
-          }
-        ]
-      }
-    },
-    "string_interpolation": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_string_interpolation_open"
-          },
-          "named": false,
-          "value": "\\{"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "expression"
-        },
-        {
-          "type": "ALIAS",
-          "named": false,
-          "value": "}",
-          "content": {
-            "type": "TOKEN",
-            "content": {
-              "type": "PATTERN",
-              "value": "(?:\\}|\\\\u+007[dD])"
-            }
-          }
-        }
-      ]
-    },
-    "_string_interpolation_open": {
-      "type": "IMMEDIATE_TOKEN",
-      "content": {
-        "type": "CHOICE",
-        "members": [
-          {
-            "type": "STRING",
-            "value": "\\{"
-          },
-          {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "PATTERN",
-                "value": "\\\\u+005[cC]"
-              },
-              {
-                "type": "CHOICE",
-                "members": [
-                  {
-                    "type": "STRING",
-                    "value": "{"
-                  },
-                  {
-                    "type": "PATTERN",
-                    "value": "\\\\u+007[bB]"
-                  }
-                ]
-              }
-            ]
           }
         ]
       }
@@ -4450,10 +4370,6 @@
         {
           "type": "SYMBOL",
           "name": "array_creation_expression"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "template_expression"
         }
       ]
     },
@@ -5007,39 +4923,6 @@
                 "name": "this"
               }
             ]
-          }
-        }
-      ]
-    },
-    "template_expression": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "FIELD",
-          "name": "template_processor",
-          "content": {
-            "type": "SYMBOL",
-            "name": "primary_expression"
-          }
-        },
-        {
-          "type": "ALIAS",
-          "named": false,
-          "value": ".",
-          "content": {
-            "type": "TOKEN",
-            "content": {
-              "type": "PATTERN",
-              "value": "(?:\\.|\\\\u+002[eE])"
-            }
-          }
-        },
-        {
-          "type": "FIELD",
-          "name": "template_argument",
-          "content": {
-            "type": "SYMBOL",
-            "name": "string_literal"
           }
         }
       ]

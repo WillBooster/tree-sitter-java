@@ -1659,14 +1659,11 @@ binary expression
       (identifier))))
 
 ================================================================================
-string interpolation
+text block with escaped quotes and backslashes
 ================================================================================
 
-STR."Hello There";
-STR."Hello \{x + y}";
-STR."We can have \{many(of)} \{them.in} a \{row}";
 compPass("""
-        StringTemplate result = RAW.\"""
+        String quoted = \"""
               \\{}
               \""";
          """);
@@ -1674,38 +1671,6 @@ compPass("""
 --------------------------------------------------------------------------------
 
 (program
-  (expression_statement
-    (template_expression
-      (identifier)
-      (string_literal
-        (string_fragment))))
-  (expression_statement
-    (template_expression
-      (identifier)
-      (string_literal
-        (string_fragment)
-        (string_interpolation
-          (binary_expression
-            (identifier)
-            (identifier))))))
-  (expression_statement
-    (template_expression
-      (identifier)
-      (string_literal
-        (string_fragment)
-        (string_interpolation
-          (method_invocation
-            (identifier)
-            (argument_list
-              (identifier))))
-        (string_fragment)
-        (string_interpolation
-          (field_access
-            (identifier)
-            (identifier)))
-        (string_fragment)
-        (string_interpolation
-          (identifier)))))
   (expression_statement
     (method_invocation
       (identifier)
