@@ -1177,7 +1177,6 @@ module.exports = scannerIdentifierGrammar(grammar({
       field('type', $._unannotated_type),
       optional(seq(repeat($._annotation), '...')),
       field('name', choice($.identifier, $._reserved_identifier)),
-      field('dimensions', optional(alias($._annotated_dimensions, $.dimensions))),
     ),
 
     annotation_type_declaration: $ => seq(
@@ -1423,12 +1422,6 @@ module.exports = scannerIdentifierGrammar(grammar({
       field('annotations', repeat($._annotation)),
       '...',
       field('name', choice($.identifier, $._reserved_identifier, $.underscore_pattern)),
-      field('dimensions', optional(alias($._annotated_dimensions, $.dimensions))),
-    ),
-
-    _annotated_dimensions: $ => seq(
-      repeat1($._annotation), '[', ']',
-      repeat(seq(repeat($._annotation), '[', ']')),
     ),
 
     throws: $ => seq(

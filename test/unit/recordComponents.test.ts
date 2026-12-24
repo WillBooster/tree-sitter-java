@@ -8,32 +8,17 @@ const language = await Language.load(fileURLToPath(new URL('../../tree-sitter-ja
 const annotations =
   'import java.lang.annotation.*; @Target({ElementType.RECORD_COMPONENT, ElementType.TYPE_USE}) @interface A {} @Target(ElementType.TYPE_USE) @interface B {}';
 
-for (const [typeParameters, parameters, names, types, dimensions] of [
-  ['', '', [], [], []],
-  ['', 'int value, String label', ['value', 'label'], ['int', 'String'], [undefined, undefined]],
-  ['', 'C value', ['value'], ['C'], [undefined]],
-  ['', 'int[] values', ['values'], ['int[]'], [undefined]],
-  ['', '@A int @B [] values', ['values'], ['int @B []'], [undefined]],
-  ['', 'int... values', ['values'], ['int'], [undefined]],
-  ['', '@A String @B [] @B ... values', ['values'], ['String @B []'], [undefined]],
-  [
-    '<T>',
-    'T value, java.util.List<? extends T> values',
-    ['value', 'values'],
-    ['T', 'java.util.List<? extends T>'],
-    [undefined, undefined],
-  ],
-  ['', 'java.util.List<@A String> values', ['values'], ['java.util.List<@A String>'], [undefined]],
-  [
-    '',
-    'int record, int yield, int when, int var',
-    ['record', 'yield', 'when', 'var'],
-    ['int', 'int', 'int', 'int'],
-    [undefined, undefined, undefined, undefined],
-  ],
-  ['', 'int values @B []', ['values'], ['int'], ['@B []']],
-  ['', 'int... values @B []', ['values'], ['int'], ['@B []']],
-  ['', 'int[] values @B [] []', ['values'], ['int[]'], ['@B [] []']],
+for (const [typeParameters, parameters, names, types] of [
+  ['', '', [], []],
+  ['', 'int value, String label', ['value', 'label'], ['int', 'String']],
+  ['', 'C value', ['value'], ['C']],
+  ['', 'int[] values', ['values'], ['int[]']],
+  ['', '@A int @B [] values', ['values'], ['int @B []']],
+  ['', 'int... values', ['values'], ['int']],
+  ['', '@A String @B [] @B ... values', ['values'], ['String @B []']],
+  ['<T>', 'T value, java.util.List<? extends T> values', ['value', 'values'], ['T', 'java.util.List<? extends T>']],
+  ['', 'java.util.List<@A String> values', ['values'], ['java.util.List<@A String>']],
+  ['', 'int record, int yield, int when, int var', ['record', 'yield', 'when', 'var'], ['int', 'int', 'int', 'int']],
 ] as const) {
   test(`preserves record component ownership and ranges: ${parameters}`, () => {
     const source = `${annotations} record C${typeParameters}(${parameters}) { int next() { return 1; } } class After {}`;
@@ -61,12 +46,6 @@ for (const [typeParameters, parameters, names, types, dimensions] of [
           source.indexOf(names[index]!, header.startIndex) + names[index]!.length,
         ]);
         expect(component.childForFieldName('type')?.text).toBe(types[index]);
-        const suffix = component.childForFieldName('dimensions');
-        expect(suffix?.text).toBe(dimensions[index]);
-        if (dimensions[index]) {
-          const start = source.indexOf(dimensions[index]!, component.startIndex);
-          expect([suffix?.startIndex, suffix?.endIndex]).toEqual([start, start + dimensions[index]!.length]);
-        }
         expect(component.parent?.equals(header)).toBe(true);
       }
       expect(record!.childForFieldName('body')?.text).toBe('{ int next() { return 1; } }');
