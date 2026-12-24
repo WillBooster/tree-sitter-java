@@ -324,9 +324,6 @@ module.exports = unicodeGrammar(grammar({
     ))),
     _text_block_close: _ => token.immediate(prec(3, seq(JAVA_QUOTE, JAVA_QUOTE, JAVA_QUOTE))),
     _encoded_backslash_escape: _ => token.immediate(seq(JAVA_ENCODED_BACKSLASH, '\\')),
-    // The closing brace is the one that closes blocks, so that error recovery sees one token where either is expected.
-    string_interpolation: $ => seq(alias($._string_interpolation_open, '\\{'), $.expression, '}'),
-    _string_interpolation_open: _ => token.immediate(choice('\\{', seq(JAVA_ENCODED_BACKSLASH, choice('{', /\\u+007[bB]/)))),
 
     escape_sequence: _ => javaStringEscape(false),
     _text_block_escape_sequence: _ => javaStringEscape(true),
@@ -491,7 +488,6 @@ module.exports = unicodeGrammar(grammar({
       $.method_invocation,
       $.method_reference,
       $.array_creation_expression,
-      $.template_expression,
     ),
 
     array_creation_expression: $ => prec.right(seq(
@@ -575,12 +571,6 @@ module.exports = unicodeGrammar(grammar({
       )),
       '.',
       field('field', choice($.identifier, $._reserved_identifier, $.this)),
-    ),
-
-    template_expression: $ => seq(
-      field('template_processor', $.primary_expression),
-      '.',
-      field('template_argument', $.string_literal),
     ),
 
     array_access: $ => seq(
@@ -1530,8 +1520,7 @@ function javaStringContent(rules, multiline) {
     repeat(choice(
       fragment,
       escape,
-      rules.string_interpolation,
-      seq(repeat1(backslash), choice(restrictedFragment, escape, rules.string_interpolation)),
+      seq(repeat1(backslash), choice(restrictedFragment, escape)),
     )),
     repeat(backslash),
   );
@@ -1609,7 +1598,7 @@ function unicodeGrammar(result) {
   externals.push({type: 'SYMBOL', name: 'identifier'});
   for (const [name, rule] of Object.entries(rules)) {
     if (name === 'identifier' || name === 'pattern_required_for_switch_guard') continue;
-    if (name === 'string_interpolation' || !/(string|text_block|escape|character_literal)/.test(name)) {
+    if (!/(string|text_block|escape|character_literal)/.test(name)) {
       rules[name] = expandUnicodeRule(rule, rule.type === 'STRING');
     }
   }
