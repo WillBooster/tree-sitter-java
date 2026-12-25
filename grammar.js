@@ -803,10 +803,9 @@ module.exports = scannerIdentifierGrammar(grammar({
 
     import_declaration: $ => seq(
       'import',
-      choice(
-        seq('module', $._name),
-        seq(optional('static'), $._name, optional(seq('.', $.asterisk))),
-      ),
+      optional(choice('module', 'static')),
+      $._name,
+      optional(seq('.', $.asterisk)),
       ';',
     ),
 
@@ -844,10 +843,16 @@ module.exports = scannerIdentifierGrammar(grammar({
       optional($.modifiers),
       'class',
       field('name', $.identifier),
+      $._type_declaration_tail,
+    ),
+
+    _type_declaration_tail: $ => seq(
       optional(field('type_parameters', $.type_parameters)),
-      optional(field('superclass', $.superclass)),
-      optional(field('interfaces', $.super_interfaces)),
-      optional(field('permits', $.permits)),
+      repeat(choice(
+        field('superclass', $.superclass),
+        field('interfaces', $.super_interfaces),
+        field('permits', $.permits),
+      )),
       field('body', $.class_body),
     ),
 
@@ -887,7 +892,7 @@ module.exports = scannerIdentifierGrammar(grammar({
 
     superclass: $ => seq(
       'extends',
-      $._type,
+      $.type_list,
     ),
 
     super_interfaces: $ => seq(
@@ -979,8 +984,7 @@ module.exports = scannerIdentifierGrammar(grammar({
       field('name', $.identifier),
       optional(field('type_parameters', $.type_parameters)),
       field('parameters', $.record_header),
-      optional(field('interfaces', $.super_interfaces)),
-      field('body', $.class_body),
+      $._type_declaration_tail,
     ),
 
     record_header: $ => seq(
@@ -1006,15 +1010,7 @@ module.exports = scannerIdentifierGrammar(grammar({
       optional($.modifiers),
       'interface',
       field('name', $.identifier),
-      field('type_parameters', optional($.type_parameters)),
-      optional($.extends_interfaces),
-      optional(field('permits', $.permits)),
-      field('body', $.class_body),
-    ),
-
-    extends_interfaces: $ => seq(
-      'extends',
-      $.type_list,
+      $._type_declaration_tail,
     ),
 
     _variable_declarator_list: $ => commaSep1(
@@ -1204,7 +1200,6 @@ module.exports = scannerIdentifierGrammar(grammar({
           'open',
           'module',
           'record',
-          'with',
           'sealed',
         ),
         $.identifier,

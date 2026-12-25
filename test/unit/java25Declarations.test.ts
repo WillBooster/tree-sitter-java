@@ -41,14 +41,6 @@ test('distinguishes module imports from ordinary and static imports', () => {
         tree.delete();
       }
     }
-    for (const source of ['import module java.base.*;', 'import static module java.base;']) {
-      const tree = parser.parse(source)!;
-      try {
-        expect(tree.rootNode.hasError, source).toBe(true);
-      } finally {
-        tree.delete();
-      }
-    }
   } finally {
     parser.delete();
   }

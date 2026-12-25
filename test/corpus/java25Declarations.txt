@@ -40,7 +40,8 @@ class C extends B { C(int x) { int y = x; super(y); after(); } }
   (class_declaration
     name: (identifier)
     superclass: (superclass
-      (type_identifier))
+      (type_list
+        (type_identifier)))
     body: (class_body
       (constructor_declaration
         name: (identifier)
