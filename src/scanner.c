@@ -7,13 +7,9 @@
 #include <stdint.h>
 
 enum TokenType {
-  LINE_COMMENT_BODY,
-  LINE_COMMENT_END,
-  BLOCK_COMMENT_BODY,
-  BLOCK_COMMENT_END,
-  JAVA_WHITESPACE,
   STRING_FRAGMENT,
   MULTILINE_STRING_FRAGMENT,
+  RECOVERY_WHITESPACE,
   ERROR_SENTINEL,
   IDENTIFIER,
 };
@@ -38,11 +34,6 @@ static const uint8_t KEYWORD_FIRST_CHAR_OFFSET[] = {
 };
 _Static_assert(sizeof(KEYWORD_FIRST_CHAR_OFFSET) == ('y' - '_') + 2, "KEYWORD_FIRST_CHAR_OFFSET size");
 
-typedef struct {
-  bool odd_backslashes;
-  bool encoded;
-} Translation;
-
 static int hex_value(int32_t character) {
   uint32_t digit = (uint32_t)character - '0';
   if (digit < 10) return (int)digit;
@@ -50,42 +41,31 @@ static int hex_value(int32_t character) {
   return hex < 6 ? (int)(hex + 10) : -1;
 }
 
-// The lookahead is 0 at the end of the input, so only a 0 needs the call of `eof`.
-static bool next_character(TSLexer *lexer, Translation *state, int32_t *character) {
-  if (lexer->lookahead == 0 && lexer->eof(lexer)) return false;
-  *character = lexer->lookahead;
+// Reads a Unicode escape at a backslash and returns its UTF-16 code unit, or -1 if it is malformed.
+static int32_t scan_unicode_escape(TSLexer *lexer) {
   lexer->advance(lexer, false);
-  bool eligible = state->encoded || !state->odd_backslashes;
-  if (*character == '\\' && eligible && lexer->lookahead == 'u') {
-    do {
-      lexer->advance(lexer, false);
-    } while (lexer->lookahead == 'u');
-    *character = 0;
-    for (unsigned i = 0; i < 4; i++) {
-      int digit = hex_value(lexer->lookahead);
-      if (digit < 0) return false;
-      *character = (*character << 4) | digit;
-      lexer->advance(lexer, false);
-    }
-    state->encoded = true;
-  } else {
-    state->encoded = false;
+  if (lexer->lookahead != 'u') return -1;
+  do {
+    lexer->advance(lexer, false);
+  } while (lexer->lookahead == 'u');
+  int32_t unit = 0;
+  for (unsigned i = 0; i < 4; i++) {
+    int digit = hex_value(lexer->lookahead);
+    if (digit < 0) return -1;
+    unit = (unit << 4) | digit;
+    lexer->advance(lexer, false);
   }
-  state->odd_backslashes = *character == '\\' && !state->odd_backslashes;
-  return true;
+  return unit;
 }
 
-// Combines an encoded surrogate pair into one code point; any other encoded surrogate yields -1, which no token accepts.
-static bool next_code_point(TSLexer *lexer, Translation *state, int32_t *character) {
-  if (!next_character(lexer, state, character)) return false;
-  if (!state->encoded || *character < 0xd800 || *character > 0xdbff) return true;
-  int32_t high = *character;
-  *character = -1;
-  if (lexer->lookahead != '\\') return true;
-  int32_t low;
-  if (!next_character(lexer, state, &low) || !state->encoded || low < 0xdc00 || low > 0xdfff) return true;
-  *character = 0x10000 + ((high - 0xd800) << 10) + (low - 0xdc00);
-  return true;
+// Combines an escaped surrogate pair into one code point. A malformed escape or any other escaped surrogate yields -1.
+static int32_t scan_escaped_code_point(TSLexer *lexer) {
+  int32_t high = scan_unicode_escape(lexer);
+  if (high < 0xd800 || high > 0xdbff) return high;
+  if (lexer->lookahead != '\\') return -1;
+  int32_t low = scan_unicode_escape(lexer);
+  if (low < 0xdc00 || low > 0xdfff) return -1;
+  return 0x10000 + ((high - 0xd800) << 10) + (low - 0xdc00);
 }
 
 static bool whitespace(int32_t character) {
@@ -134,44 +114,6 @@ static bool identifier_part(int32_t character) {
   if (character < 0) return false;
   if (character < 0x80) return ascii_identifier_part(character) || ascii_ignorable(character);
   return identifier_class(character) != IDENTIFIER_OTHER;
-}
-
-static bool scan_whitespace(TSLexer *lexer, Translation *state) {
-  int32_t character;
-  do {
-    while (whitespace(lexer->lookahead)) {
-      lexer->advance(lexer, false);
-      state->encoded = false;
-      state->odd_backslashes = false;
-    }
-    lexer->mark_end(lexer);
-  } while (next_character(lexer, state, &character) && whitespace(character));
-  lexer->result_symbol = JAVA_WHITESPACE;
-  return true;
-}
-
-// Reads the characters before which a comment body cannot end, which exclude the start of a line terminator or a `/`,
-// raw or encoded, and the end of the input, and returns the last one, or `previous` if it reads none.
-static int32_t skip_comment_characters(TSLexer *lexer, Translation *state, int32_t previous) {
-  for (;;) {
-    int32_t next = lexer->lookahead;
-    if (next == '\\' || next == '\r' || next == '\n' || next == '/' || next == 0) return previous;
-    lexer->advance(lexer, false);
-    state->encoded = false;
-    state->odd_backslashes = false;
-    previous = next;
-  }
-}
-
-static bool scan_comment_body(TSLexer *lexer, Translation *state, bool line) {
-  int32_t character = 0;
-  lexer->result_symbol = line ? LINE_COMMENT_BODY : BLOCK_COMMENT_BODY;
-  for (;;) {
-    int32_t previous = skip_comment_characters(lexer, state, character);
-    lexer->mark_end(lexer);
-    if (!next_character(lexer, state, &character)) return true;
-    if (line ? (character == '\r' || character == '\n') : (previous == '*' && character == '/')) return true;
-  }
 }
 
 typedef struct {
@@ -223,24 +165,20 @@ static bool is_keyword(const Spelling *spelling) {
 }
 
 // Reads the next character of an identifier, or marks the end of the identifier before it and returns false;
-// `character` is then the character that ends it, if it could be read.
-static bool next_identifier_part(TSLexer *lexer, Translation *state, int32_t *character) {
-  bool escaped = lexer->lookahead == '\\';
-  if (escaped) {
+// `character` is then the character that ends it. The lookahead is 0 at the end of the input, too.
+static bool next_identifier_part(TSLexer *lexer, int32_t *character) {
+  if (lexer->lookahead == '\\') {
     lexer->mark_end(lexer);
-    if (!next_code_point(lexer, state, character)) return false;
-  } else {
-    *character = lexer->lookahead;
+    *character = scan_escaped_code_point(lexer);
+    return identifier_part(*character);
   }
-  bool part = identifier_part(*character) && (escaped || *character != 0 || !lexer->eof(lexer));
-  if (!escaped) {
-    if (part) {
-      lexer->advance(lexer, false);
-    } else {
-      lexer->mark_end(lexer);
-    }
+  *character = lexer->lookahead;
+  if (identifier_part(*character) && (*character != 0 || !lexer->eof(lexer))) {
+    lexer->advance(lexer, false);
+    return true;
   }
-  return part;
+  lexer->mark_end(lexer);
+  return false;
 }
 
 static void scan_ascii_identifier_run(TSLexer *lexer, Spelling *spelling) {
@@ -257,18 +195,31 @@ static void scan_ascii_identifier_run(TSLexer *lexer, Spelling *spelling) {
 // Reads an identifier, but leaves a word that may be a keyword, including the `non` of `non-sealed`, to the generated
 // lexer, which knows where each keyword is valid. Keywords spelled with a Unicode escape or an ignorable character are
 // unsupported: the generated lexer reads neither, so it may split such a word at the escape.
-static bool scan_identifier(TSLexer *lexer, Translation *state, int32_t character) {
+static bool scan_identifier(TSLexer *lexer, int32_t character) {
   Spelling spelling;
   spelling.length = character < '_' ? SPELLING_OVERFLOW : 0;
   for (;;) {
     spell(&spelling, character);
     scan_ascii_identifier_run(lexer, &spelling);
-    if (!next_identifier_part(lexer, state, &character)) break;
+    if (!next_identifier_part(lexer, &character)) break;
   }
   lexer->result_symbol = IDENTIFIER;
   return !(is_keyword(&spelling) ||
            (character == '-' && spelling.length == 3 && spelling.text[0] == 'n' && spelling.text[1] == 'o' &&
             spelling.text[2] == 'n'));
+}
+
+// A word that is no keyword stays one token where no identifier is valid either, so that the generated lexer does not
+// read a keyword from its start (e.g. `extends` from `extendsα`).
+static bool scan_word(TSLexer *lexer) {
+  int32_t character = lexer->lookahead;
+  if (character == '\\') {
+    character = scan_escaped_code_point(lexer);
+    return identifier_start(character) && scan_identifier(lexer, character);
+  }
+  if (!identifier_start(character)) return false;
+  lexer->advance(lexer, false);
+  return scan_identifier(lexer, character);
 }
 
 // Reads the characters of a fragment, which excludes quotes, backslashes, and, outside text blocks, line terminators,
@@ -326,54 +277,23 @@ void tree_sitter_java_external_scanner_deserialize(void *payload, const char *bu
   (void)length;
 }
 
-static bool scan_comment_end(TSLexer *lexer, const bool *valid_symbols) {
-  lexer->result_symbol = valid_symbols[LINE_COMMENT_END] ? LINE_COMMENT_END : BLOCK_COMMENT_END;
-  if (valid_symbols[LINE_COMMENT_END]) lexer->mark_end(lexer);
-  if (valid_symbols[LINE_COMMENT_END] && lexer->eof(lexer)) return true;
-  Translation state = {false, false};
-  int32_t character;
-  if (!next_character(lexer, &state, &character)) return false;
-  if (valid_symbols[LINE_COMMENT_END]) return character == '\r' || character == '\n';
-  return character == '/';
-}
-
-// Reads Java whitespace, an identifier, or, outside error recovery, a comment body.
-static bool scan_token(TSLexer *lexer, const bool *valid_symbols, bool recovery) {
-  Translation state = {false, false};
-  int32_t character = lexer->lookahead;
-  // An ASCII character other than a backslash needs no decoding, and only the ones checked here start a token below.
-  if (ascii_identifier_start(character)) {
-    lexer->advance(lexer, false);
-    return scan_identifier(lexer, &state, character);
-  }
-  if (character < 0x80 && character != '\\' && character != '/' && character != 0x1a && !whitespace(character)) {
-    return false;
-  }
-  if (!next_code_point(lexer, &state, &character)) return false;
-  if (valid_symbols[JAVA_WHITESPACE] && (whitespace(character) || (character == 0x1a && lexer->eof(lexer)))) return scan_whitespace(lexer, &state);
-  // A word that is no keyword stays one token where no identifier is valid either, so that the generated lexer does
-  // not read a keyword from its start (e.g. `extends` from `extendsα`).
-  if (identifier_start(character)) return scan_identifier(lexer, &state, character);
-  if (recovery || character != '/' || !next_character(lexer, &state, &character)) return false;
-  bool line = character == '/' && valid_symbols[LINE_COMMENT_BODY];
-  if (!line && !(character == '*' && valid_symbols[BLOCK_COMMENT_BODY])) return false;
-  return scan_comment_body(lexer, &state, line);
-}
-
 bool tree_sitter_java_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   (void)payload;
-  // Error recovery makes every external symbol valid, including ERROR_SENTINEL, which no rule accepts. There, reading a
-  // string fragment would swallow ordinary code, such as a closing brace, and a comment end could not tell a line
-  // comment from a block comment. Raw whitespace stays a token there, which lets recovery resume in any state after
-  // skipping an unrecognized character.
-  if (valid_symbols[ERROR_SENTINEL]) return scan_token(lexer, valid_symbols, true);
-  if (valid_symbols[STRING_FRAGMENT]) return scan_string_fragment(lexer);
-  if (valid_symbols[MULTILINE_STRING_FRAGMENT]) return scan_multiline_string_fragment(lexer);
-  if (valid_symbols[LINE_COMMENT_END] || valid_symbols[BLOCK_COMMENT_END]) return scan_comment_end(lexer, valid_symbols);
-  if (valid_symbols[JAVA_WHITESPACE]) {
-    // Raw whitespace becomes the padding of the next token, which places a missing token that error recovery inserts
-    // right after the preceding token instead of on the line of the next one.
+  // Error recovery makes every external symbol valid. A string fragment would then swallow the rest of the input, whereas
+  // whitespace as a token lets the parser resume in any state after it skips an unrecognized character.
+  if (valid_symbols[ERROR_SENTINEL]) {
+    if (whitespace(lexer->lookahead)) {
+      do {
+        lexer->advance(lexer, false);
+      } while (whitespace(lexer->lookahead));
+      lexer->mark_end(lexer);
+      lexer->result_symbol = RECOVERY_WHITESPACE;
+      return true;
+    }
+  } else {
+    if (valid_symbols[STRING_FRAGMENT]) return scan_string_fragment(lexer);
+    if (valid_symbols[MULTILINE_STRING_FRAGMENT]) return scan_multiline_string_fragment(lexer);
     while (whitespace(lexer->lookahead)) lexer->advance(lexer, true);
   }
-  return scan_token(lexer, valid_symbols, false);
+  return scan_word(lexer);
 }
