@@ -1118,7 +1118,7 @@
         ]
       },
       "interfaces": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -1138,7 +1138,7 @@
         ]
       },
       "permits": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -1148,7 +1148,7 @@
         ]
       },
       "superclass": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -1735,21 +1735,6 @@
     }
   },
   {
-    "type": "extends_interfaces",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": true,
-      "types": [
-        {
-          "type": "type_list",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "field_access",
     "named": true,
     "fields": {
@@ -2157,6 +2142,16 @@
           }
         ]
       },
+      "interfaces": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "super_interfaces",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,
@@ -2168,11 +2163,21 @@
         ]
       },
       "permits": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
             "type": "permits",
+            "named": true
+          }
+        ]
+      },
+      "superclass": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "superclass",
             "named": true
           }
         ]
@@ -2189,13 +2194,9 @@
       }
     },
     "children": {
-      "multiple": true,
+      "multiple": false,
       "required": false,
       "types": [
-        {
-          "type": "extends_interfaces",
-          "named": true
-        },
         {
           "type": "modifiers",
           "named": true
@@ -2904,7 +2905,7 @@
         ]
       },
       "interfaces": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -2933,8 +2934,28 @@
           }
         ]
       },
+      "permits": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "permits",
+            "named": true
+          }
+        ]
+      },
+      "superclass": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "superclass",
+            "named": true
+          }
+        ]
+      },
       "type_parameters": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
           {
@@ -3341,7 +3362,7 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": false,
+      "multiple": true,
       "required": true,
       "types": [
         {

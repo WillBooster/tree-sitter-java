@@ -503,16 +503,14 @@ interface Bottom extends Left, Right {}
 (program
   (interface_declaration
     (identifier)
-    (extends_interfaces
-      (type_list
-        (type_identifier)))
+    (superclass
+      (type_identifier))
     (class_body))
   (interface_declaration
     (identifier)
-    (extends_interfaces
-      (type_list
-        (type_identifier)
-        (type_identifier)))
+    (superclass
+      (type_identifier)
+      (type_identifier))
     (class_body)))
 
 ================================================================================
@@ -1093,9 +1091,8 @@ non-sealed interface C extends A {}
     (modifiers
       (modifier))
     (identifier)
-    (extends_interfaces
-      (type_list
-        (type_identifier)))
+    (superclass
+      (type_identifier))
     (class_body)))
 
 ================================================================================
