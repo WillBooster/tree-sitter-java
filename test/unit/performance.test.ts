@@ -58,6 +58,12 @@ test('parses repeated array dimensions in linear time', { timeout: 60_000 }, () 
   expectLinearParsing(small, large, false);
 });
 
+test('parses repeated parenthesized operands before a sign in linear time', { timeout: 60_000 }, () => {
+  const small = `class C { int value = ${'(a) - '.repeat(500)}b; }`;
+  const large = `class C { int value = ${'(a) - '.repeat(5000)}b; }`;
+  expectLinearParsing(small, large, false);
+});
+
 test('parses repeated Unicode-backed backslash escapes in linear time', { timeout: 60_000 }, () => {
   const escape = '\\u005c\\';
   const small = `class C { String value = "${escape.repeat(500)}"; }`;

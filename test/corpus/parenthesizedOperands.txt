@@ -1,0 +1,72 @@
+==================
+Parenthesized operands before a sign
+==================
+
+class ParenthesizedOperands {
+    double product = first * (second) + third * fourth;
+    int difference = (first) - second * third;
+    int qualified = (owner.first) + second * third;
+    int signed = (int) -first * second;
+    boolean negated = (Boolean) !first && second;
+}
+
+---
+
+(program
+  (class_declaration
+    (identifier)
+    (class_body
+      (field_declaration
+        (floating_point_type)
+        (variable_declarator
+          (identifier)
+          (binary_expression
+            (binary_expression
+              (identifier)
+              (parenthesized_expression
+                (identifier)))
+            (binary_expression
+              (identifier)
+              (identifier)))))
+      (field_declaration
+        (integral_type)
+        (variable_declarator
+          (identifier)
+          (binary_expression
+            (parenthesized_expression
+              (identifier))
+            (binary_expression
+              (identifier)
+              (identifier)))))
+      (field_declaration
+        (integral_type)
+        (variable_declarator
+          (identifier)
+          (binary_expression
+            (parenthesized_expression
+              (field_access
+                (identifier)
+                (identifier)))
+            (binary_expression
+              (identifier)
+              (identifier)))))
+      (field_declaration
+        (integral_type)
+        (variable_declarator
+          (identifier)
+          (binary_expression
+            (cast_expression
+              (integral_type)
+              (unary_expression
+                (identifier)))
+            (identifier))))
+      (field_declaration
+        (boolean_type)
+        (variable_declarator
+          (identifier)
+          (binary_expression
+            (cast_expression
+              (type_identifier)
+              (unary_expression
+                (identifier)))
+            (identifier)))))))

@@ -2419,7 +2419,7 @@
                 "name": "type",
                 "content": {
                   "type": "SYMBOL",
-                  "name": "_type"
+                  "name": "_primitive_type"
                 }
               },
               {
@@ -2451,7 +2451,7 @@
                     "name": "type",
                     "content": {
                       "type": "SYMBOL",
-                      "name": "_type"
+                      "name": "_reference_type"
                     }
                   },
                   {
@@ -2468,7 +2468,7 @@
                           "name": "type",
                           "content": {
                             "type": "SYMBOL",
-                            "name": "_type"
+                            "name": "_reference_type"
                           }
                         }
                       ]
@@ -8583,6 +8583,19 @@
       "members": [
         {
           "type": "SYMBOL",
+          "name": "_primitive_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_class_type"
+        }
+      ]
+    },
+    "_primitive_type": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
           "name": "integral_type"
         },
         {
@@ -8592,10 +8605,6 @@
         {
           "type": "SYMBOL",
           "name": "boolean_type"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_class_type"
         }
       ]
     },
@@ -9473,7 +9482,8 @@
     ],
     [
       "modifiers",
-      "annotated_type"
+      "annotated_type",
+      "_annotated_reference_type"
     ],
     [
       "instanceof_expression",
@@ -9486,9 +9496,13 @@
       "package_declaration"
     ],
     [
-      "_unannotated_type",
+      "_reference_type",
       "primary_expression",
       "inferred_parameters"
+    ],
+    [
+      "_reference_type",
+      "primary_expression"
     ],
     [
       "_unannotated_type",
@@ -9578,6 +9592,7 @@
   "inline": [
     "_name",
     "_simple_type",
+    "_primitive_type",
     "_class_type",
     "_generic_type_name",
     "_class_literal_type",
