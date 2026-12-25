@@ -508,9 +508,7 @@ module.exports = scannerIdentifierGrammar(grammar({
       $.record_pattern,
     ),
 
-    type_pattern: $ => $._typed_pattern,
-
-    _typed_pattern: $ => seq(
+    type_pattern: $ => seq(
       optional($.modifiers),
       $._unannotated_type,
       choice($.identifier, alias('when', $.identifier), $.underscore_pattern),

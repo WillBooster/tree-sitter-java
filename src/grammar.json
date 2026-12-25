@@ -2483,10 +2483,6 @@
       ]
     },
     "type_pattern": {
-      "type": "SYMBOL",
-      "name": "_typed_pattern"
-    },
-    "_typed_pattern": {
       "type": "SEQ",
       "members": [
         {
