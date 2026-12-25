@@ -371,12 +371,12 @@ module.exports = scannerIdentifierGrammar(grammar({
       $.array_creation_expression,
     ),
 
-    array_creation_expression: $ => prec.right(seq(
+    array_creation_expression: $ => seq(
       'new',
       repeat($.annotation),
       field('type', $._simple_type),
       $._array_creation_tail,
-    )),
+    ),
 
     _array_creation_tail: $ => prec.right(choice(
       seq(
@@ -406,13 +406,13 @@ module.exports = scannerIdentifierGrammar(grammar({
       seq($.primary_expression, '.', $._unqualified_object_creation_expression),
     ),
 
-    _unqualified_object_creation_expression: $ => prec.right(seq(
+    _unqualified_object_creation_expression: $ => seq(
       'new',
       field('type_arguments', optional($.type_arguments)),
       repeat($.annotation),
       field('type', $._simple_type),
       $._creation_arguments,
-    )),
+    ),
 
     _creation_arguments: $ => prec.right(seq(
       field('arguments', $.argument_list),
