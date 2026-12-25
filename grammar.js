@@ -120,7 +120,7 @@ module.exports = scannerIdentifierGrammar(grammar({
     [$.array_type, $._unannotated_type],
     [$.primary_expression, $._class_literal_type_name, $.array_type],
     [$.primary_expression, $._class_literal_type_name, $.method_reference, $.scoped_identifier, $.scoped_type_identifier],
-    [$.modifiers, $.annotated_type, $._annotated_reference_type],
+    [$.modifiers, $.annotated_type, $._annotated_primitive_type, $._annotated_reference_type],
     [$.instanceof_expression, $.annotated_type],
     [$.modifiers, $.annotated_type, $.module_declaration, $.package_declaration],
     [$._reference_type, $.primary_expression, $.inferred_parameters],
@@ -330,7 +330,7 @@ module.exports = scannerIdentifierGrammar(grammar({
     cast_expression: $ => prec.right(PREC.CAST, choice(
       seq(
         '(',
-        field('type', $._primitive_type),
+        field('type', choice($._primitive_type, alias($._annotated_primitive_type, $.annotated_type))),
         ')',
         field('value', $.expression),
       ),
@@ -1296,6 +1296,11 @@ module.exports = scannerIdentifierGrammar(grammar({
     _annotated_reference_type: $ => seq(
       repeat1($._annotation),
       choice($._class_type, $.array_type),
+    ),
+
+    _annotated_primitive_type: $ => seq(
+      repeat1($._annotation),
+      $._primitive_type,
     ),
 
     _unannotated_type: $ => choice(

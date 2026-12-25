@@ -2418,8 +2418,22 @@
                 "type": "FIELD",
                 "name": "type",
                 "content": {
-                  "type": "SYMBOL",
-                  "name": "_primitive_type"
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "_primitive_type"
+                    },
+                    {
+                      "type": "ALIAS",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_annotated_primitive_type"
+                      },
+                      "named": true,
+                      "value": "annotated_type"
+                    }
+                  ]
                 }
               },
               {
@@ -8565,6 +8579,22 @@
         }
       ]
     },
+    "_annotated_primitive_type": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_annotation"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_primitive_type"
+        }
+      ]
+    },
     "_unannotated_type": {
       "type": "CHOICE",
       "members": [
@@ -9483,6 +9513,7 @@
     [
       "modifiers",
       "annotated_type",
+      "_annotated_primitive_type",
       "_annotated_reference_type"
     ],
     [

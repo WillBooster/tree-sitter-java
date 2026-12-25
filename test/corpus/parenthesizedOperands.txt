@@ -7,6 +7,8 @@ class ParenthesizedOperands {
     int difference = (first) - second * third;
     int qualified = (owner.first) + second * third;
     int signed = (int) -first * second;
+    int annotated = (@Unsigned int) -first * second;
+    int annotatedParenthesized = (@Unsigned int) (first) * second;
     boolean negated = (Boolean) !first && second;
 }
 
@@ -58,6 +60,32 @@ class ParenthesizedOperands {
             (cast_expression
               (integral_type)
               (unary_expression
+                (identifier)))
+            (identifier))))
+      (field_declaration
+        (integral_type)
+        (variable_declarator
+          (identifier)
+          (binary_expression
+            (cast_expression
+              (annotated_type
+                (marker_annotation
+                  (identifier))
+                (integral_type))
+              (unary_expression
+                (identifier)))
+            (identifier))))
+      (field_declaration
+        (integral_type)
+        (variable_declarator
+          (identifier)
+          (binary_expression
+            (cast_expression
+              (annotated_type
+                (marker_annotation
+                  (identifier))
+                (integral_type))
+              (parenthesized_expression
                 (identifier)))
             (identifier))))
       (field_declaration
