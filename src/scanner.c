@@ -235,24 +235,16 @@ static bool starts_word(TSLexer *lexer) {
 }
 
 // Tells whether an operand follows `yield`. At the start of a statement, the only place where the keyword is valid, a
-// variable of that name is followed by an assignment, an update, a selector, or a colon instead. The unqualified call
-// `yield()` is no longer valid Java, but older sources contain it.
+// variable of that name is followed by an assignment, an update, a selector, or a colon instead.
 static bool precedes_yield_operand(TSLexer *lexer) {
   int32_t character = lexer->lookahead;
   if (starts_word(lexer) || character == '"' || character == '\'' || character == '!' || character == '~' ||
-      ((uint32_t)character - '0') < 10) {
+      character == '(' || ((uint32_t)character - '0') < 10) {
     return true;
   }
-  if (character != '(' && character != '.' && character != '+' && character != '-') return false;
+  if (character != '.' && character != '+' && character != '-') return false;
   lexer->advance(lexer, false);
   if (character == '.') return ((uint32_t)lexer->lookahead - '0') < 10;
-  if (character == '(') {
-    skip_whitespace_and_comments(lexer);
-    if (lexer->lookahead != ')') return true;
-    lexer->advance(lexer, false);
-    skip_whitespace_and_comments(lexer);
-    return lexer->lookahead == '-';
-  }
   if (lexer->lookahead != character) return lexer->lookahead != '=';
   lexer->advance(lexer, false);
   skip_whitespace_and_comments(lexer);

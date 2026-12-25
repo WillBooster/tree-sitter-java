@@ -1111,7 +1111,7 @@ public class Keywords {
   public void demo() {
     int sealed = 0;
     bool yield = false;
-    yield();
+    this.yield();
   }
 }
 
@@ -1151,6 +1151,7 @@ public class Keywords {
               (false)))
           (expression_statement
             (method_invocation
+              (this)
               (identifier)
               (argument_list))))))))
 
