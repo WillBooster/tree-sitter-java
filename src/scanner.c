@@ -58,7 +58,8 @@ static int32_t scan_unicode_escape(TSLexer *lexer) {
   return unit;
 }
 
-// Combines an escaped surrogate pair into one code point. A malformed escape or any other escaped surrogate yields -1.
+// Combines an escaped surrogate pair into one code point. A malformed escape or an unpaired high surrogate yields -1; an
+// unpaired low surrogate is returned as is, since no identifier contains it.
 static int32_t scan_escaped_code_point(TSLexer *lexer) {
   int32_t high = scan_unicode_escape(lexer);
   if (high < 0xd800 || high > 0xdbff) return high;
