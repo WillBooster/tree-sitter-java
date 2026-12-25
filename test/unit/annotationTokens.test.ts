@@ -24,7 +24,7 @@ test('keeps the annotation declaration @ and interface tokens separate', () => {
           ['@', '@'],
           ['interface', 'interface'],
           ['identifier', 'Mark'],
-          ['annotation_type_body', '{}'],
+          ['class_body', '{}'],
         ]);
         expect(declarations[0]!.childForFieldName('name')?.text).toBe('Mark');
       } finally {

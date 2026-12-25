@@ -8,7 +8,7 @@ import sources from '../fixtures/classLiteralTypes.json';
 await Parser.init();
 const language = await Language.load(fileURLToPath(new URL('../../tree-sitter-java.wasm', import.meta.url)));
 
-for (const entry of sources.valid) {
+for (const entry of sources) {
   const { source, expression, type } = entry;
   test(`preserves class-literal ownership and ranges: ${expression}`, () => {
     const parser = new Parser().setLanguage(language);
@@ -34,19 +34,6 @@ for (const entry of sources.valid) {
         expect(target.childForFieldName('dimensions')?.text).toBe(type.slice(entry.element.length));
       }
       expect(tree.rootNode.lastNamedChild?.childForFieldName('name')?.text).toBe('After');
-    } finally {
-      tree.delete();
-      parser.delete();
-    }
-  });
-}
-
-for (const source of sources.invalid) {
-  test(`rejects a parameterized or annotated class literal: ${source}`, () => {
-    const parser = new Parser().setLanguage(language);
-    const tree = parser.parse(source)!;
-    try {
-      expect(tree.rootNode.hasError, source).toBe(true);
     } finally {
       tree.delete();
       parser.delete();

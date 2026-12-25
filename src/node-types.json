@@ -94,6 +94,10 @@
       {
         "type": "type_identifier",
         "named": true
+      },
+      {
+        "type": "void_type",
+        "named": true
       }
     ]
   },
@@ -252,6 +256,10 @@
         "named": true
       },
       {
+        "type": "super",
+        "named": true
+      },
+      {
         "type": "this",
         "named": true
       }
@@ -291,6 +299,10 @@
       },
       {
         "type": "enhanced_for_statement",
+        "named": true
+      },
+      {
+        "type": "explicit_constructor_invocation",
         "named": true
       },
       {
@@ -334,10 +346,6 @@
         "named": true
       },
       {
-        "type": "try_with_resources_statement",
-        "named": true
-      },
-      {
         "type": "while_statement",
         "named": true
       },
@@ -362,10 +370,6 @@
         {
           "type": "annotation",
           "named": true
-        },
-        {
-          "type": "marker_annotation",
-          "named": true
         }
       ]
     }
@@ -376,7 +380,7 @@
     "fields": {
       "arguments": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "annotation_argument_list",
@@ -413,7 +417,7 @@
           "named": true
         },
         {
-          "type": "element_value_array_initializer",
+          "type": "array_initializer",
           "named": true
         },
         {
@@ -422,49 +426,6 @@
         },
         {
           "type": "expression",
-          "named": true
-        },
-        {
-          "type": "marker_annotation",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "annotation_type_body",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "annotation_type_declaration",
-          "named": true
-        },
-        {
-          "type": "annotation_type_element_declaration",
-          "named": true
-        },
-        {
-          "type": "class_declaration",
-          "named": true
-        },
-        {
-          "type": "constant_declaration",
-          "named": true
-        },
-        {
-          "type": "enum_declaration",
-          "named": true
-        },
-        {
-          "type": "interface_declaration",
-          "named": true
-        },
-        {
-          "type": "record_declaration",
           "named": true
         }
       ]
@@ -479,7 +440,7 @@
         "required": true,
         "types": [
           {
-            "type": "annotation_type_body",
+            "type": "class_body",
             "named": true
           }
         ]
@@ -490,74 +451,6 @@
         "types": [
           {
             "type": "identifier",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "modifiers",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "annotation_type_element_declaration",
-    "named": true,
-    "fields": {
-      "dimensions": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "dimensions",
-            "named": true
-          }
-        ]
-      },
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          }
-        ]
-      },
-      "type": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "_unannotated_type",
-            "named": true
-          }
-        ]
-      },
-      "value": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "annotation",
-            "named": true
-          },
-          {
-            "type": "element_value_array_initializer",
-            "named": true
-          },
-          {
-            "type": "expression",
-            "named": true
-          },
-          {
-            "type": "marker_annotation",
             "named": true
           }
         ]
@@ -660,6 +553,10 @@
           {
             "type": "type_identifier",
             "named": true
+          },
+          {
+            "type": "void_type",
+            "named": true
           }
         ]
       },
@@ -681,10 +578,6 @@
         {
           "type": "annotation",
           "named": true
-        },
-        {
-          "type": "marker_annotation",
-          "named": true
         }
       ]
     }
@@ -697,6 +590,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "annotation",
+          "named": true
+        },
         {
           "type": "array_initializer",
           "named": true
@@ -748,6 +645,10 @@
           },
           {
             "type": "type_identifier",
+            "named": true
+          },
+          {
+            "type": "void_type",
             "named": true
           }
         ]
@@ -1043,6 +944,10 @@
           {
             "type": "type_identifier",
             "named": true
+          },
+          {
+            "type": "void_type",
+            "named": true
           }
         ]
       },
@@ -1283,31 +1188,7 @@
       "required": true,
       "types": [
         {
-          "type": "array_type",
-          "named": true
-        },
-        {
-          "type": "boolean_type",
-          "named": true
-        },
-        {
-          "type": "floating_point_type",
-          "named": true
-        },
-        {
-          "type": "integral_type",
-          "named": true
-        },
-        {
-          "type": "scoped_type_identifier",
-          "named": true
-        },
-        {
-          "type": "type_identifier",
-          "named": true
-        },
-        {
-          "type": "void_type",
+          "type": "_unannotated_type",
           "named": true
         }
       ]
@@ -1350,61 +1231,6 @@
     }
   },
   {
-    "type": "constant_declaration",
-    "named": true,
-    "fields": {
-      "declarator": {
-        "multiple": true,
-        "required": true,
-        "types": [
-          {
-            "type": "variable_declarator",
-            "named": true
-          }
-        ]
-      },
-      "type": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "_unannotated_type",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "modifiers",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "constructor_body",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "explicit_constructor_invocation",
-          "named": true
-        },
-        {
-          "type": "statement",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "constructor_declaration",
     "named": true,
     "fields": {
@@ -1413,7 +1239,7 @@
         "required": true,
         "types": [
           {
-            "type": "constructor_body",
+            "type": "block",
             "named": true
           }
         ]
@@ -1490,10 +1316,6 @@
         {
           "type": "annotation",
           "named": true
-        },
-        {
-          "type": "marker_annotation",
-          "named": true
         }
       ]
     }
@@ -1512,10 +1334,6 @@
         },
         {
           "type": "expression",
-          "named": true
-        },
-        {
-          "type": "marker_annotation",
           "named": true
         }
       ]
@@ -1548,33 +1366,6 @@
     }
   },
   {
-    "type": "element_value_array_initializer",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "annotation",
-          "named": true
-        },
-        {
-          "type": "element_value_array_initializer",
-          "named": true
-        },
-        {
-          "type": "expression",
-          "named": true
-        },
-        {
-          "type": "marker_annotation",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "element_value_pair",
     "named": true,
     "fields": {
@@ -1597,15 +1388,11 @@
             "named": true
           },
           {
-            "type": "element_value_array_initializer",
+            "type": "array_initializer",
             "named": true
           },
           {
             "type": "expression",
-            "named": true
-          },
-          {
-            "type": "marker_annotation",
             "named": true
           }
         ]
@@ -1975,6 +1762,10 @@
             "named": true
           },
           {
+            "type": "super",
+            "named": true
+          },
+          {
             "type": "this",
             "named": true
           }
@@ -1987,23 +1778,9 @@
           {
             "type": "primary_expression",
             "named": true
-          },
-          {
-            "type": "super",
-            "named": true
           }
         ]
       }
-    },
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "super",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -2351,15 +2128,11 @@
       }
     },
     "children": {
-      "multiple": true,
+      "multiple": false,
       "required": false,
       "types": [
         {
-          "type": "annotation",
-          "named": true
-        },
-        {
-          "type": "marker_annotation",
+          "type": "modifiers",
           "named": true
         }
       ]
@@ -2371,45 +2144,6 @@
     "fields": {}
   },
   {
-    "type": "interface_body",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "annotation_type_declaration",
-          "named": true
-        },
-        {
-          "type": "class_declaration",
-          "named": true
-        },
-        {
-          "type": "constant_declaration",
-          "named": true
-        },
-        {
-          "type": "enum_declaration",
-          "named": true
-        },
-        {
-          "type": "interface_declaration",
-          "named": true
-        },
-        {
-          "type": "method_declaration",
-          "named": true
-        },
-        {
-          "type": "record_declaration",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "interface_declaration",
     "named": true,
     "fields": {
@@ -2418,7 +2152,7 @@
         "required": true,
         "types": [
           {
-            "type": "interface_body",
+            "type": "class_body",
             "named": true
           }
         ]
@@ -2567,26 +2301,6 @@
     }
   },
   {
-    "type": "marker_annotation",
-    "named": true,
-    "fields": {
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "scoped_identifier",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
     "type": "method_declaration",
     "named": true,
     "fields": {
@@ -2637,10 +2351,6 @@
           {
             "type": "_unannotated_type",
             "named": true
-          },
-          {
-            "type": "void_type",
-            "named": true
           }
         ]
       },
@@ -2653,6 +2363,24 @@
             "named": true
           }
         ]
+      },
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "annotation",
+            "named": true
+          },
+          {
+            "type": "array_initializer",
+            "named": true
+          },
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
       }
     },
     "children": {
@@ -2661,10 +2389,6 @@
       "types": [
         {
           "type": "annotation",
-          "named": true
-        },
-        {
-          "type": "marker_annotation",
           "named": true
         },
         {
@@ -2709,10 +2433,6 @@
           {
             "type": "primary_expression",
             "named": true
-          },
-          {
-            "type": "super",
-            "named": true
           }
         ]
       },
@@ -2726,16 +2446,6 @@
           }
         ]
       }
-    },
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "super",
-          "named": true
-        }
-      ]
     }
   },
   {
@@ -2752,14 +2462,6 @@
         },
         {
           "type": "primary_expression",
-          "named": true
-        },
-        {
-          "type": "scoped_identifier",
-          "named": true
-        },
-        {
-          "type": "super",
           "named": true
         },
         {
@@ -2784,10 +2486,6 @@
       "types": [
         {
           "type": "annotation",
-          "named": true
-        },
-        {
-          "type": "marker_annotation",
           "named": true
         },
         {
@@ -2846,15 +2544,11 @@
       }
     },
     "children": {
-      "multiple": true,
+      "multiple": false,
       "required": false,
       "types": [
         {
-          "type": "annotation",
-          "named": true
-        },
-        {
-          "type": "marker_annotation",
+          "type": "modifiers",
           "named": true
         }
       ]
@@ -2879,7 +2573,19 @@
         "required": true,
         "types": [
           {
+            "type": "boolean_type",
+            "named": true
+          },
+          {
+            "type": "floating_point_type",
+            "named": true
+          },
+          {
             "type": "generic_type",
+            "named": true
+          },
+          {
+            "type": "integral_type",
             "named": true
           },
           {
@@ -2888,6 +2594,10 @@
           },
           {
             "type": "type_identifier",
+            "named": true
+          },
+          {
+            "type": "void_type",
             "named": true
           }
         ]
@@ -2913,10 +2623,6 @@
         },
         {
           "type": "class_body",
-          "named": true
-        },
-        {
-          "type": "marker_annotation",
           "named": true
         },
         {
@@ -2969,15 +2675,11 @@
       "required": true,
       "types": [
         {
-          "type": "annotation",
-          "named": true
-        },
-        {
           "type": "identifier",
           "named": true
         },
         {
-          "type": "marker_annotation",
+          "type": "modifiers",
           "named": true
         },
         {
@@ -3111,10 +2813,6 @@
           "named": true
         },
         {
-          "type": "marker_annotation",
-          "named": true
-        },
-        {
           "type": "this",
           "named": true
         }
@@ -3125,12 +2823,46 @@
     "type": "record_component",
     "named": true,
     "fields": {
+      "annotations": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "annotation",
+            "named": true
+          }
+        ]
+      },
+      "dimensions": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "dimensions",
+            "named": true
+          }
+        ]
+      },
+      "modifiers": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "modifiers",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,
         "types": [
           {
             "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "underscore_pattern",
             "named": true
           }
         ]
@@ -3147,15 +2879,11 @@
       }
     },
     "children": {
-      "multiple": true,
+      "multiple": false,
       "required": false,
       "types": [
         {
-          "type": "annotation",
-          "named": true
-        },
-        {
-          "type": "marker_annotation",
+          "type": "modifiers",
           "named": true
         }
       ]
@@ -3255,15 +2983,15 @@
           "named": true
         },
         {
-          "type": "identifier",
-          "named": true
-        },
-        {
           "type": "record_pattern_body",
           "named": true
         },
         {
           "type": "scoped_type_identifier",
+          "named": true
+        },
+        {
+          "type": "type_identifier",
           "named": true
         }
       ]
@@ -3301,15 +3029,11 @@
           "named": true
         },
         {
-          "type": "annotation",
-          "named": true
-        },
-        {
           "type": "identifier",
           "named": true
         },
         {
-          "type": "marker_annotation",
+          "type": "modifiers",
           "named": true
         },
         {
@@ -3499,10 +3223,6 @@
           "named": true
         },
         {
-          "type": "marker_annotation",
-          "named": true
-        },
-        {
           "type": "scoped_type_identifier",
           "named": true
         },
@@ -3523,10 +3243,6 @@
         "types": [
           {
             "type": "annotation",
-            "named": true
-          },
-          {
-            "type": "marker_annotation",
             "named": true
           }
         ]
@@ -3716,15 +3432,7 @@
           "named": true
         },
         {
-          "type": "null_literal",
-          "named": true
-        },
-        {
           "type": "pattern",
-          "named": true
-        },
-        {
-          "type": "pattern_required_for_switch_guard",
           "named": true
         }
       ]
@@ -3862,40 +3570,10 @@
             "named": true
           }
         ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "catch_clause",
-          "named": true
-        },
-        {
-          "type": "finally_clause",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "try_with_resources_statement",
-    "named": true,
-    "fields": {
-      "body": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "block",
-            "named": true
-          }
-        ]
       },
       "resources": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "resource_specification",
@@ -3928,23 +3606,7 @@
       "required": false,
       "types": [
         {
-          "type": "annotated_type",
-          "named": true
-        },
-        {
-          "type": "array_type",
-          "named": true
-        },
-        {
-          "type": "generic_type",
-          "named": true
-        },
-        {
-          "type": "scoped_type_identifier",
-          "named": true
-        },
-        {
-          "type": "type_identifier",
+          "type": "_type",
           "named": true
         },
         {
@@ -3964,6 +3626,21 @@
       "types": [
         {
           "type": "_type",
+          "named": true
+        }
+      ]
+    }
+  },
+  {
+    "type": "type_identifier",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "identifier",
           "named": true
         }
       ]
@@ -3994,10 +3671,6 @@
       "types": [
         {
           "type": "annotation",
-          "named": true
-        },
-        {
-          "type": "marker_annotation",
           "named": true
         },
         {
@@ -4039,15 +3712,11 @@
           "named": true
         },
         {
-          "type": "annotation",
-          "named": true
-        },
-        {
           "type": "identifier",
           "named": true
         },
         {
-          "type": "marker_annotation",
+          "type": "modifiers",
           "named": true
         },
         {
@@ -4163,6 +3832,10 @@
         "required": false,
         "types": [
           {
+            "type": "annotation",
+            "named": true
+          },
+          {
             "type": "array_initializer",
             "named": true
           },
@@ -4214,7 +3887,7 @@
       "required": false,
       "types": [
         {
-          "type": "annotated_type",
+          "type": "_type",
           "named": true
         },
         {
@@ -4222,27 +3895,7 @@
           "named": true
         },
         {
-          "type": "array_type",
-          "named": true
-        },
-        {
-          "type": "generic_type",
-          "named": true
-        },
-        {
-          "type": "marker_annotation",
-          "named": true
-        },
-        {
-          "type": "scoped_type_identifier",
-          "named": true
-        },
-        {
           "type": "super",
-          "named": true
-        },
-        {
-          "type": "type_identifier",
           "named": true
         }
       ]
@@ -4654,10 +4307,6 @@
     "named": false
   },
   {
-    "type": "pattern_required_for_switch_guard",
-    "named": true
-  },
-  {
     "type": "permits",
     "named": false
   },
@@ -4752,10 +4401,6 @@
   {
     "type": "try",
     "named": false
-  },
-  {
-    "type": "type_identifier",
-    "named": true
   },
   {
     "type": "underscore_pattern",

@@ -62,10 +62,11 @@ class InstanceofModifiers {
             (identifier)
             (identifier)))))
     (identifier)
-    (annotation_type_body
-      (annotation_type_element_declaration
+    (class_body
+      (method_declaration
         (integral_type)
         (identifier)
+        (formal_parameters)
         (decimal_integer_literal))))
   (annotation_type_declaration
     (modifiers
@@ -76,10 +77,10 @@ class InstanceofModifiers {
             (identifier)
             (identifier)))))
     (identifier)
-    (annotation_type_body))
+    (class_body))
   (annotation_type_declaration
     (identifier)
-    (annotation_type_body))
+    (class_body))
   (record_declaration
     (identifier)
     (record_header
@@ -102,12 +103,14 @@ class InstanceofModifiers {
             (binary_expression
               (instanceof_expression
                 (identifier)
-                (annotation
-                  (identifier)
-                  (annotation_argument_list
-                    (decimal_integer_literal)))
-                (marker_annotation
-                  (identifier))
+                (modifiers
+                  (annotation
+                    (identifier)
+                    (annotation_argument_list
+                      (decimal_integer_literal)))
+                  (modifier)
+                  (annotation
+                    (identifier)))
                 (type_identifier)
                 (identifier))
               (unary_expression
@@ -127,12 +130,14 @@ class InstanceofModifiers {
             (binary_expression
               (instanceof_expression
                 (identifier)
-                (annotation
-                  (identifier)
-                  (annotation_argument_list
-                    (decimal_integer_literal)))
-                (marker_annotation
-                  (identifier))
+                (modifiers
+                  (modifier)
+                  (annotation
+                    (identifier)
+                    (annotation_argument_list
+                      (decimal_integer_literal)))
+                  (annotation
+                    (identifier)))
                 (type_identifier)
                 (identifier))
               (unary_expression
@@ -151,12 +156,14 @@ class InstanceofModifiers {
           (return_statement
             (instanceof_expression
               (identifier)
-              (marker_annotation
-                (identifier))
-              (annotation
-                (identifier)
-                (annotation_argument_list
-                  (decimal_integer_literal)))
+              (modifiers
+                (annotation
+                  (identifier))
+                (modifier)
+                (annotation
+                  (identifier)
+                  (annotation_argument_list
+                    (decimal_integer_literal))))
               (type_identifier)
               (underscore_pattern)))))
       (method_declaration
@@ -171,7 +178,7 @@ class InstanceofModifiers {
             (instanceof_expression
               (identifier)
               (annotated_type
-                (marker_annotation
+                (annotation
                   (identifier))
                 (type_identifier))))))
       (method_declaration
@@ -186,8 +193,10 @@ class InstanceofModifiers {
             (binary_expression
               (instanceof_expression
                 (identifier)
-                (marker_annotation
-                  (identifier))
+                (modifiers
+                  (annotation
+                    (identifier))
+                  (modifier))
                 (type_identifier)
                 (identifier))
               (unary_expression
@@ -220,7 +229,7 @@ class InstanceofModifiers {
               (instanceof_expression
                 (identifier)
                 (record_pattern
-                  (identifier)
+                  (type_identifier)
                   (record_pattern_body
                     (record_pattern_component
                       (type_identifier)

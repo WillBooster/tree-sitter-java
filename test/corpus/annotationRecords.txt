@@ -26,7 +26,7 @@ class UsesConfig {
 (program
   (annotation_type_declaration
     (identifier)
-    (annotation_type_body
+    (class_body
       (record_declaration
         (identifier)
         (record_header
@@ -56,7 +56,7 @@ class UsesConfig {
         (class_body))
       (record_declaration
         (modifiers
-          (marker_annotation
+          (annotation
             (identifier)))
         (identifier)
         (record_header
@@ -83,7 +83,7 @@ class UsesConfig {
         (class_body))
       (interface_declaration
         (identifier)
-        (interface_body))
+        (class_body))
       (enum_declaration
         (identifier)
         (enum_body
@@ -91,10 +91,11 @@ class UsesConfig {
             (identifier))))
       (annotation_type_declaration
         (identifier)
-        (annotation_type_body))
-      (annotation_type_element_declaration
+        (class_body))
+      (method_declaration
         (integral_type)
         (identifier)
+        (formal_parameters)
         (decimal_integer_literal))))
   (class_declaration
     (identifier)

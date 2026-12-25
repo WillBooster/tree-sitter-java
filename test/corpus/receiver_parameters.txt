@@ -12,4 +12,41 @@ class Outer {
 
 --------------------------------------------------------------------------------
 
-(program (class_declaration name: (identifier) body: (class_body (class_declaration name: (identifier) body: (class_body (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters (receiver_parameter (type_identifier) (this))) body: (block)) (method_declaration type: (void_type) name: (identifier) parameters: (formal_parameters (receiver_parameter (marker_annotation name: (identifier)) (type_identifier) (this)) (formal_parameter type: (integral_type) name: (identifier))) body: (block)) (constructor_declaration name: (identifier) parameters: (formal_parameters (receiver_parameter (marker_annotation name: (identifier)) (type_identifier) (identifier) (this))) body: (constructor_body)))))))
+(program
+  (class_declaration
+    name: (identifier)
+    body: (class_body
+      (class_declaration
+        name: (identifier)
+        body: (class_body
+          (method_declaration
+            type: (void_type)
+            name: (identifier)
+            parameters: (formal_parameters
+              (receiver_parameter
+                (type_identifier)
+                (this)))
+            body: (block))
+          (method_declaration
+            type: (void_type)
+            name: (identifier)
+            parameters: (formal_parameters
+              (receiver_parameter
+                (annotation
+                  name: (identifier))
+                (type_identifier)
+                (this))
+              (formal_parameter
+                type: (integral_type)
+                name: (identifier)))
+            body: (block))
+          (constructor_declaration
+            name: (identifier)
+            parameters: (formal_parameters
+              (receiver_parameter
+                (annotation
+                  name: (identifier))
+                (type_identifier)
+                (identifier)
+                (this)))
+            body: (block)))))))

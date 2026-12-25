@@ -67,7 +67,7 @@ test('retains explicit constructor invocations after prologue statements', () =>
             tree.rootNode.descendantsOfType('explicit_constructor_invocation').map((node) => node.text),
             source
           ).toEqual([invocation]);
-          const body = tree.rootNode.descendantsOfType('constructor_body')[0]!;
+          const body = tree.rootNode.descendantsOfType('constructor_declaration')[0]!.childForFieldName('body')!;
           expect(body.namedChildren.at(-1)?.text, source).toBe('after();');
           expect(
             body.namedChildren.filter((node) => node.type === 'local_variable_declaration'),

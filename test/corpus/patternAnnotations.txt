@@ -32,14 +32,15 @@ class PatternAnnotations {
 (program
   (annotation_type_declaration
     (identifier)
-    (annotation_type_body
-      (annotation_type_element_declaration
+    (class_body
+      (method_declaration
         (integral_type)
         (identifier)
+        (formal_parameters)
         (decimal_integer_literal))))
   (annotation_type_declaration
     (identifier)
-    (annotation_type_body))
+    (class_body))
   (class_declaration
     (identifier)
     (class_body
@@ -60,10 +61,11 @@ class PatternAnnotations {
                   (switch_label
                     (pattern
                       (type_pattern
-                        (annotation
-                          (identifier)
-                          (annotation_argument_list
-                            (decimal_integer_literal)))
+                        (modifiers
+                          (annotation
+                            (identifier)
+                            (annotation_argument_list
+                              (decimal_integer_literal))))
                         (type_identifier)
                         (identifier))))
                   (expression_statement
@@ -89,12 +91,14 @@ class PatternAnnotations {
                   (switch_label
                     (pattern
                       (type_pattern
-                        (marker_annotation
-                          (identifier))
-                        (annotation
-                          (identifier)
-                          (annotation_argument_list
-                            (decimal_integer_literal)))
+                        (modifiers
+                          (annotation
+                            (identifier))
+                          (modifier)
+                          (annotation
+                            (identifier)
+                            (annotation_argument_list
+                              (decimal_integer_literal))))
                         (type_identifier)
                         (identifier)))
                     (guard
@@ -126,8 +130,10 @@ class PatternAnnotations {
                   (switch_label
                     (pattern
                       (type_pattern
-                        (marker_annotation
-                          (identifier))
+                        (modifiers
+                          (modifier)
+                          (annotation
+                            (identifier)))
                         (type_identifier)
                         (underscore_pattern))))
                   (expression_statement

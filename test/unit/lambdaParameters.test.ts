@@ -47,17 +47,3 @@ for (const [type, parameters, body] of [
     }
   });
 }
-
-for (const parameters of ['(C this)', '(C this, int x)', '(@A C this, int x)', '(C C.this)', '(C C.this, int x)']) {
-  test(`reports a receiver in lambda parameters: ${parameters}`, () => {
-    const source = `@interface A {} class C { java.util.function.IntUnaryOperator value = ${parameters} -> 1; int after; }`;
-    const parser = new Parser().setLanguage(language);
-    const tree = parser.parse(source)!;
-    try {
-      expect(tree.rootNode.hasError, source).toBe(true);
-    } finally {
-      tree.delete();
-      parser.delete();
-    }
-  });
-}

@@ -69,7 +69,7 @@ class ParenthesizedOperands {
           (binary_expression
             (cast_expression
               (annotated_type
-                (marker_annotation
+                (annotation
                   (identifier))
                 (integral_type))
               (unary_expression
@@ -82,7 +82,7 @@ class ParenthesizedOperands {
           (binary_expression
             (cast_expression
               (annotated_type
-                (marker_annotation
+                (annotation
                   (identifier))
                 (integral_type))
               (parenthesized_expression

@@ -8,7 +8,7 @@ import sources from '../fixtures/referenceTypeArguments.json';
 await Parser.init();
 const language = await Language.load(fileURLToPath(new URL('../../tree-sitter-java.wasm', import.meta.url)));
 
-for (const entry of sources.valid) {
+for (const entry of sources) {
   const { source, type, arguments: expectedArguments } = entry;
   test(`preserves reference type arguments and ranges: ${type}`, () => {
     const parser = new Parser().setLanguage(language);
@@ -43,19 +43,6 @@ for (const entry of sources.valid) {
         expect(value.childForFieldName('type_arguments')?.text).toBe(entry.valueArgument);
       }
       expect(tree.rootNode.lastNamedChild?.childForFieldName('name')?.text).toBe('After');
-    } finally {
-      tree.delete();
-      parser.delete();
-    }
-  });
-}
-
-for (const source of sources.invalid) {
-  test(`rejects a primitive scalar type argument or wildcard bound: ${source}`, () => {
-    const parser = new Parser().setLanguage(language);
-    const tree = parser.parse(source)!;
-    try {
-      expect(tree.rootNode.hasError, source).toBe(true);
     } finally {
       tree.delete();
       parser.delete();

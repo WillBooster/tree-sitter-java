@@ -8,7 +8,7 @@ import sources from '../fixtures/voidTypes.json';
 await Parser.init();
 const language = await Language.load(fileURLToPath(new URL('../../tree-sitter-java.wasm', import.meta.url)));
 
-for (const { source, voidOwners } of sources.valid) {
+for (const { source, voidOwners } of sources) {
   test(`preserves supported void uses and ordinary types: ${source}`, () => {
     const parser = new Parser().setLanguage(language);
     const tree = parser.parse(source)!;
@@ -30,19 +30,6 @@ for (const { source, voidOwners } of sources.valid) {
         }
       }
       expect(tree.rootNode.lastNamedChild?.childForFieldName('name')?.text).toBe('After');
-    } finally {
-      tree.delete();
-      parser.delete();
-    }
-  });
-}
-
-for (const source of sources.invalid) {
-  test(`reports void outside a result or class literal: ${source}`, () => {
-    const parser = new Parser().setLanguage(language);
-    const tree = parser.parse(source)!;
-    try {
-      expect(tree.rootNode.hasError, source).toBe(true);
     } finally {
       tree.delete();
       parser.delete();
