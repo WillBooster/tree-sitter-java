@@ -14,7 +14,7 @@ to its authors and contributors. This is not an official release of that project
 
 This fork is based on tree-sitter-java 0.23.5 and accepts annotation and `final` modifiers on switch and
 `instanceof` type patterns and typed record-pattern components, plus qualified names in record patterns. Unnamed
-pattern variables use `underscore_pattern` nodes. Binding annotations are direct children of `type_pattern`,
+pattern variables use `underscore_pattern` nodes. Binding annotations are in the `modifiers` child of `type_pattern`,
 `instanceof_expression`, or `record_pattern_component`; an `instanceof` type test without a binding keeps its
 annotations inside the `right` field's `annotated_type` node.
 
