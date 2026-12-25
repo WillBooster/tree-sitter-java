@@ -40,8 +40,6 @@ static const uint8_t KEYWORD_FIRST_CHAR_OFFSET[] = {
 };
 _Static_assert(sizeof(KEYWORD_FIRST_CHAR_OFFSET) == ('y' - '_') + 2, "KEYWORD_FIRST_CHAR_OFFSET size");
 
-#define RANGE_COUNT(ranges) (sizeof(ranges) / sizeof(ranges[0]))
-
 typedef struct {
   bool odd_backslashes;
   bool encoded;
@@ -105,9 +103,29 @@ static bool ascii_identifier_part(int32_t character) {
          character == '$';
 }
 
+// Returns the class of a character that is not ASCII.
+static unsigned identifier_class(int32_t character) {
+  unsigned block = sizeof(IDENTIFIER_BLOCKS) / sizeof(IDENTIFIER_BLOCKS[0]) - 1;
+  while (character < IDENTIFIER_BLOCKS[block].first) block--;
+  const uint8_t *run = &IDENTIFIER_RUNS[IDENTIFIER_BLOCKS[block].offset];
+  uint32_t end = (uint32_t)IDENTIFIER_BLOCKS[block].first;
+  unsigned class = IDENTIFIER_OTHER;
+  for (;;) {
+    uint32_t value = 0;
+    unsigned shift = 0;
+    do {
+      value |= (*run & 0x7fu) << shift;
+      shift += 7;
+    } while (*run++ & 0x80u);
+    end += value >> 1;
+    if ((uint32_t)character < end) return class;
+    class = (class + 1 + (value & 1)) % IDENTIFIER_CLASS_COUNT;
+  }
+}
+
 static bool identifier_start(int32_t character) {
   if (character < 0x80) return ascii_identifier_start(character);
-  return set_contains(IDENTIFIER_START, RANGE_COUNT(IDENTIFIER_START), character);
+  return identifier_class(character) == IDENTIFIER_START;
 }
 
 static bool ascii_ignorable(int32_t character) {
@@ -117,7 +135,7 @@ static bool ascii_ignorable(int32_t character) {
 static bool identifier_part(int32_t character) {
   if (character < 0) return false;
   if (character < 0x80) return ascii_identifier_part(character) || ascii_ignorable(character);
-  return set_contains(IDENTIFIER_PART, RANGE_COUNT(IDENTIFIER_PART), character);
+  return identifier_class(character) != IDENTIFIER_OTHER;
 }
 
 static bool scan_whitespace(TSLexer *lexer, Translation *state) {
