@@ -75,6 +75,9 @@ clone vollt https://github.com/gmantele/vollt 9e738321a58ccc74b83bfcc57797e0aa7f
 # LGPL-2.1; its comments contain ISO-8859-1 bytes.
 clone hibernate-orm https://github.com/hibernate/hibernate-orm 1555ba99697af0b7162220d1b5b084cbf1884347 \
   '/hibernate-envers/src/test/java/org/hibernate/envers/test/integration/interfaces/hbm/allAudited/*.java'
+# Apache-2.0
+clone trino https://github.com/trinodb/trino 7fe3ddece42b896d5d82862ceda62c716dda7dc1 \
+  /plugin/trino-iceberg/src/main/java/io/trino/plugin/iceberg/IcebergMetadata.java
 # BSD-3-Clause
 clone jline3 https://github.com/jline/jline3 dbf6991951f16222cd0d9c5b993b4bb40a04ee74 \
   '/terminal/src/main/java/org/jline/**/*.java'

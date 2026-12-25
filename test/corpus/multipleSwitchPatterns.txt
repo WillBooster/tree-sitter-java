@@ -273,3 +273,40 @@ class MultipleSwitchPatterns {
                   (switch_label)
                   (expression_statement
                     (decimal_integer_literal)))))))))))
+
+================================================================================
+Multiple record patterns without components
+================================================================================
+
+switch (shape) {
+  case Empty(), a.Hidden(), Unknown() -> {}
+  default -> {}
+}
+
+--------------------------------------------------------------------------------
+
+(program
+  (switch_expression
+    (parenthesized_expression
+      (identifier))
+    (switch_block
+      (switch_rule
+        (switch_label
+          (pattern
+            (record_pattern
+              (type_identifier)
+              (record_pattern_body)))
+          (pattern
+            (record_pattern
+              (scoped_type_identifier
+                (type_identifier)
+                (type_identifier))
+              (record_pattern_body)))
+          (pattern
+            (record_pattern
+              (type_identifier)
+              (record_pattern_body))))
+        (block))
+      (switch_rule
+        (switch_label)
+        (block)))))

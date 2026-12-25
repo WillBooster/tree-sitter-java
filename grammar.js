@@ -513,14 +513,15 @@ module.exports = scannerIdentifierGrammar(grammar({
       choice($.identifier, $._reserved_identifier, alias('when', $.identifier), $.underscore_pattern),
     ),
 
-    record_pattern: $ => seq(
+    // `A()` in a case label could also be a call, but a call is no constant expression.
+    record_pattern: $ => prec.dynamic(1, seq(
       choice(
         alias(choice($.identifier, $._reserved_identifier), $.type_identifier),
         $.generic_type,
         $.scoped_type_identifier,
       ),
       $.record_pattern_body,
-    ),
+    )),
 
     record_pattern_body: $ => seq('(', commaSep(choice($.record_pattern_component, $.record_pattern)), ')'),
     record_pattern_component: $ => choice(
