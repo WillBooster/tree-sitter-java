@@ -1554,6 +1554,9 @@ function scannerIdentifierGrammar(result) {
   const sorted = [...keywords].sort();
   if (sorted.join() !== SCANNER_KEYWORDS.join()) throw new Error(`KEYWORDS in src/scanner.c must list ${sorted.join(' ')}, sorted`);
   externals.push({type: 'SYMBOL', name: 'identifier'});
+  // The scanner returns an identifier for every word that is no keyword without checking whether one is valid, and no
+  // other token starts with such a word, so states may merge even if only one of them accepts an identifier.
+  result.grammar.mergeable_externals = ['identifier'];
   return result;
 }
 
