@@ -13,10 +13,10 @@ Java grammar for [tree-sitter](https://github.com/tree-sitter/tree-sitter), fork
 to its authors and contributors. This is not an official release of that project.
 
 This fork is based on tree-sitter-java 0.23.5 and accepts annotation and `final` modifiers on switch and
-`instanceof` type patterns and typed record-pattern components, plus qualified names in record patterns. Unnamed
-pattern variables use `underscore_pattern` nodes. Binding annotations are in the `modifiers` child of `type_pattern`,
-`instanceof_expression`, or `record_pattern_component`; an `instanceof` type test without a binding keeps its
-annotations inside the `right` field's `annotated_type` node.
+`instanceof` type patterns, including those inside record patterns, plus qualified names in record patterns. Unnamed
+pattern variables use `underscore_pattern` nodes. Binding annotations are in the `modifiers` child of `type_pattern` or
+`instanceof_expression`; an `instanceof` type test without a binding keeps its annotations inside the `right` field's
+`annotated_type` node.
 
 Annotation interface declarations expose separate `@` and `interface` tokens.
 Within a declaration's `modifiers`, access keywords are named `visibility` nodes and other modifier keywords are

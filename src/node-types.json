@@ -186,32 +186,6 @@
     ]
   },
   {
-    "type": "module_directive",
-    "named": true,
-    "subtypes": [
-      {
-        "type": "exports_module_directive",
-        "named": true
-      },
-      {
-        "type": "opens_module_directive",
-        "named": true
-      },
-      {
-        "type": "provides_module_directive",
-        "named": true
-      },
-      {
-        "type": "requires_module_directive",
-        "named": true
-      },
-      {
-        "type": "uses_module_directive",
-        "named": true
-      }
-    ]
-  },
-  {
     "type": "primary_expression",
     "named": true,
     "subtypes": [
@@ -445,12 +419,52 @@
           }
         ]
       },
+      "interfaces": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "super_interfaces",
+            "named": true
+          }
+        ]
+      },
       "name": {
         "multiple": false,
         "required": true,
         "types": [
           {
             "type": "identifier",
+            "named": true
+          }
+        ]
+      },
+      "permits": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "permits",
+            "named": true
+          }
+        ]
+      },
+      "superclass": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "superclass",
+            "named": true
+          }
+        ]
+      },
+      "type_parameters": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "type_parameters",
             "named": true
           }
         ]
@@ -1236,7 +1250,7 @@
     "fields": {
       "body": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "block",
@@ -1270,6 +1284,24 @@
         "types": [
           {
             "type": "type_parameters",
+            "named": true
+          }
+        ]
+      },
+      "value": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "annotation",
+            "named": true
+          },
+          {
+            "type": "array_initializer",
+            "named": true
+          },
+          {
+            "type": "expression",
             "named": true
           }
         ]
@@ -1323,17 +1355,24 @@
   {
     "type": "dimensions_expr",
     "named": true,
-    "fields": {},
+    "fields": {
+      "index": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "expression",
+            "named": true
+          }
+        ]
+      }
+    },
     "children": {
       "multiple": true,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "annotation",
-          "named": true
-        },
-        {
-          "type": "expression",
           "named": true
         }
       ]
@@ -1686,40 +1725,6 @@
     }
   },
   {
-    "type": "exports_module_directive",
-    "named": true,
-    "fields": {
-      "modules": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "scoped_identifier",
-            "named": true
-          }
-        ]
-      },
-      "package": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "scoped_identifier",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
     "type": "expression_statement",
     "named": true,
     "fields": {},
@@ -1839,9 +1844,13 @@
         ]
       },
       "condition": {
-        "multiple": false,
+        "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": ";",
+            "named": false
+          },
           {
             "type": "expression",
             "named": true
@@ -1852,6 +1861,10 @@
         "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": ",",
+            "named": false
+          },
           {
             "type": "expression",
             "named": true
@@ -1866,6 +1879,10 @@
         "multiple": true,
         "required": false,
         "types": [
+          {
+            "type": ",",
+            "named": false
+          },
           {
             "type": "expression",
             "named": true
@@ -2556,6 +2573,50 @@
     }
   },
   {
+    "type": "module_directive",
+    "named": true,
+    "fields": {
+      "modifiers": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "requires_modifier",
+            "named": true
+          }
+        ]
+      },
+      "name": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "scoped_identifier",
+            "named": true
+          }
+        ]
+      },
+      "targets": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "identifier",
+            "named": true
+          },
+          {
+            "type": "scoped_identifier",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "object_creation_expression",
     "named": true,
     "fields": {
@@ -2631,40 +2692,6 @@
           "named": true
         }
       ]
-    }
-  },
-  {
-    "type": "opens_module_directive",
-    "named": true,
-    "fields": {
-      "modules": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "scoped_identifier",
-            "named": true
-          }
-        ]
-      },
-      "package": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "scoped_identifier",
-            "named": true
-          }
-        ]
-      }
     }
   },
   {
@@ -2760,40 +2787,6 @@
     }
   },
   {
-    "type": "provides_module_directive",
-    "named": true,
-    "fields": {
-      "provided": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "scoped_identifier",
-            "named": true
-          }
-        ]
-      },
-      "provider": {
-        "multiple": true,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "scoped_identifier",
-            "named": true
-          }
-        ]
-      }
-    }
-  },
-  {
     "type": "receiver_parameter",
     "named": true,
     "fields": {},
@@ -2815,76 +2808,6 @@
         },
         {
           "type": "this",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "record_component",
-    "named": true,
-    "fields": {
-      "annotations": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "annotation",
-            "named": true
-          }
-        ]
-      },
-      "dimensions": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "dimensions",
-            "named": true
-          }
-        ]
-      },
-      "modifiers": {
-        "multiple": false,
-        "required": false,
-        "types": [
-          {
-            "type": "modifiers",
-            "named": true
-          }
-        ]
-      },
-      "name": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "underscore_pattern",
-            "named": true
-          }
-        ]
-      },
-      "type": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "_unannotated_type",
-            "named": true
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "modifiers",
           "named": true
         }
       ]
@@ -2929,7 +2852,7 @@
         "required": true,
         "types": [
           {
-            "type": "record_header",
+            "type": "formal_parameters",
             "named": true
           }
         ]
@@ -2977,21 +2900,6 @@
     }
   },
   {
-    "type": "record_header",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": false,
-      "types": [
-        {
-          "type": "record_component",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "record_pattern",
     "named": true,
     "fields": {},
@@ -3031,30 +2939,7 @@
           "named": true
         },
         {
-          "type": "record_pattern_component",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
-    "type": "record_pattern_component",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "_unannotated_type",
-          "named": true
-        },
-        {
-          "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "modifiers",
+          "type": "type_pattern",
           "named": true
         },
         {
@@ -3068,36 +2953,6 @@
     "type": "requires_modifier",
     "named": true,
     "fields": {}
-  },
-  {
-    "type": "requires_module_directive",
-    "named": true,
-    "fields": {
-      "modifiers": {
-        "multiple": true,
-        "required": false,
-        "types": [
-          {
-            "type": "requires_modifier",
-            "named": true
-          }
-        ]
-      },
-      "module": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "scoped_identifier",
-            "named": true
-          }
-        ]
-      }
-    }
   },
   {
     "type": "resource",
@@ -3153,11 +3008,7 @@
       "required": false,
       "types": [
         {
-          "type": "field_access",
-          "named": true
-        },
-        {
-          "type": "identifier",
+          "type": "expression",
           "named": true
         },
         {
@@ -3568,11 +3419,11 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": true,
+      "multiple": false,
       "required": true,
       "types": [
         {
-          "type": "_type",
+          "type": "type_list",
           "named": true
         }
       ]
@@ -3783,26 +3634,6 @@
           "named": true
         }
       ]
-    }
-  },
-  {
-    "type": "uses_module_directive",
-    "named": true,
-    "fields": {
-      "type": {
-        "multiple": false,
-        "required": true,
-        "types": [
-          {
-            "type": "identifier",
-            "named": true
-          },
-          {
-            "type": "scoped_identifier",
-            "named": true
-          }
-        ]
-      }
     }
   },
   {

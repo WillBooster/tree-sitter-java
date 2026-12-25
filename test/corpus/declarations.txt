@@ -58,7 +58,7 @@ Integer[][] inputArrays = new Integer[0x100][];
       value: (array_creation_expression
         type: (type_identifier)
         dimensions: (dimensions_expr
-          (hex_integer_literal))
+          index: (hex_integer_literal))
         dimensions: (dimensions)))))
 
 ================================================================================
@@ -201,8 +201,8 @@ module com.example.foo {
         name: (identifier))
       name: (identifier))
     body: (module_body
-      (requires_module_directive
-        module: (scoped_identifier
+      (module_directive
+        name: (scoped_identifier
           scope: (scoped_identifier
             scope: (scoped_identifier
               scope: (identifier)
@@ -240,30 +240,30 @@ module com.example.foo {
         (identifier))
       (identifier))
     (module_body
-      (requires_module_directive
+      (module_directive
         (scoped_identifier
           (scoped_identifier
             (identifier)
             (identifier))
           (identifier)))
-      (requires_module_directive
+      (module_directive
         (scoped_identifier
           (identifier)
           (identifier)))
-      (requires_module_directive
+      (module_directive
         (requires_modifier)
         (scoped_identifier
           (scoped_identifier
             (identifier)
             (identifier))
           (identifier)))
-      (exports_module_directive
+      (module_directive
         (scoped_identifier
           (scoped_identifier
             (identifier)
             (identifier))
           (identifier)))
-      (exports_module_directive
+      (module_directive
         (scoped_identifier
           (scoped_identifier
             (identifier)
@@ -274,13 +274,13 @@ module com.example.foo {
             (identifier)
             (identifier))
           (identifier)))
-      (opens_module_directive
+      (module_directive
         (scoped_identifier
           (scoped_identifier
             (identifier)
             (identifier))
           (identifier)))
-      (opens_module_directive
+      (module_directive
         (scoped_identifier
           (scoped_identifier
             (identifier)
@@ -296,13 +296,13 @@ module com.example.foo {
             (identifier)
             (identifier))
           (identifier)))
-      (uses_module_directive
+      (module_directive
         (scoped_identifier
           (scoped_identifier
             (identifier)
             (identifier))
           (identifier)))
-      (provides_module_directive
+      (module_directive
         (scoped_identifier
           (scoped_identifier
             (identifier)
@@ -739,7 +739,8 @@ class Beyonce {
         (identifier)
         (formal_parameters)
         (throws
-          (type_identifier))
+          (type_list
+            (type_identifier)))
         (block
           (expression_statement
             (object_creation_expression
@@ -879,8 +880,8 @@ public record Foo(int bar) {
     (modifiers
       (visibility))
     name: (identifier)
-    parameters: (record_header
-      (record_component
+    parameters: (formal_parameters
+      (formal_parameter
         type: (integral_type)
         name: (identifier)))
     body: (class_body)))
@@ -902,8 +903,8 @@ public record Foo<T>(T bar) {
     type_parameters: (type_parameters
       (type_parameter
         (type_identifier)))
-    parameters: (record_header
-      (record_component
+    parameters: (formal_parameters
+      (formal_parameter
         type: (type_identifier)
         name: (identifier)))
     body: (class_body)))
@@ -933,8 +934,8 @@ public class Usecase {
           (visibility)
           (modifier))
         name: (identifier)
-        parameters: (record_header
-          (record_component
+        parameters: (formal_parameters
+          (formal_parameter
             (modifiers
               (annotation
                 name: (identifier)))
@@ -968,8 +969,8 @@ interface I { record R(int a) {} }
     (class_body
       (record_declaration
         (identifier)
-        (record_header
-          (record_component
+        (formal_parameters
+          (formal_parameter
             (integral_type)
             (identifier)))
         (class_body)))))
@@ -989,8 +990,8 @@ record Person(int age) {
 (program
   (record_declaration
     (identifier)
-    (record_header
-      (record_component
+    (formal_parameters
+      (formal_parameter
         (integral_type)
         (identifier)))
     (class_body
@@ -1022,7 +1023,7 @@ record R() implements I {}
 (program
   (record_declaration
     (identifier)
-    (record_header)
+    (formal_parameters)
     (super_interfaces
       (type_list
         (type_identifier)))

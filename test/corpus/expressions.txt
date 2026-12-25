@@ -1213,7 +1213,7 @@ public class Patterns {
                 (record_pattern
                   (type_identifier)
                   (record_pattern_body
-                    (record_pattern_component
+                    (type_pattern
                       (integral_type)
                       (identifier))))))
             (block))
@@ -1224,7 +1224,7 @@ public class Patterns {
                 (record_pattern
                   (type_identifier)
                   (record_pattern_body
-                    (record_pattern_component
+                    (type_pattern
                       (type_identifier)
                       (identifier))))))
             (block))
@@ -1238,13 +1238,13 @@ public class Patterns {
                     (record_pattern
                       (type_identifier)
                       (record_pattern_body
-                        (record_pattern_component
+                        (type_pattern
                           (type_identifier)
                           (identifier))
-                        (record_pattern_component
+                        (type_pattern
                           (type_identifier)
                           (identifier))))
-                    (record_pattern_component
+                    (type_pattern
                       (type_identifier)
                       (identifier))))))
             (block))
@@ -1261,16 +1261,16 @@ public class Patterns {
                         (record_pattern
                           (type_identifier)
                           (record_pattern_body
-                            (record_pattern_component
+                            (type_pattern
                               (type_identifier)
                               (identifier))
-                            (record_pattern_component
+                            (type_pattern
                               (type_identifier)
                               (identifier))))
-                        (record_pattern_component
+                        (type_pattern
                           (type_identifier)
                           (identifier))))
-                    (record_pattern_component
+                    (type_pattern
                       (type_identifier)
                       (identifier))))))
             (block)))))))
@@ -1332,10 +1332,10 @@ public class Switches {
                     (record_pattern
                       (type_identifier)
                       (record_pattern_body
-                        (record_pattern_component
+                        (type_pattern
                           (type_identifier)
                           (identifier))
-                        (record_pattern_component
+                        (type_pattern
                           (type_identifier)
                           (identifier))))))
                 (expression_statement
@@ -1353,7 +1353,7 @@ public class Switches {
                     (record_pattern
                       (type_identifier)
                       (record_pattern_body
-                        (record_pattern_component
+                        (type_pattern
                           (type_identifier)
                           (identifier))))))))
             (block))
@@ -1793,11 +1793,10 @@ switch (c) {
             (record_pattern
               (type_identifier)
               (record_pattern_body
-                (record_pattern_component
+                (type_pattern
                   (integral_type)
                   (identifier))
-                (record_pattern_component
-                  (underscore_pattern))))))
+                (underscore_pattern)))))
         (block)))))
 
 ================================================================================
@@ -1822,10 +1821,10 @@ switch (c) {
             (record_pattern
               (type_identifier)
               (record_pattern_body
-                (record_pattern_component
+                (type_pattern
                   (integral_type)
                   (identifier))
-                (record_pattern_component
+                (type_pattern
                   (integral_type)
                   (underscore_pattern))))))
         (block)))))
@@ -1946,10 +1945,10 @@ switch (value) { case shapes.Box(shapes.Point(int x, int y)) -> {} }
             (type_identifier)
             (type_identifier))
           (record_pattern_body
-            (record_pattern_component
+            (type_pattern
               (integral_type)
               (identifier))
-            (record_pattern_component
+            (type_pattern
               (integral_type)
               (identifier))))))
     (block))
@@ -1970,10 +1969,10 @@ switch (value) { case shapes.Box(shapes.Point(int x, int y)) -> {} }
                     (type_identifier)
                     (type_identifier))
                   (record_pattern_body
-                    (record_pattern_component
+                    (type_pattern
                       (integral_type)
                       (identifier))
-                    (record_pattern_component
+                    (type_pattern
                       (integral_type)
                       (identifier))))))))
         (block)))))
@@ -1995,12 +1994,12 @@ switch (value) { case Box(Point(final int x, final int y), _) -> {} }
         (record_pattern
           (type_identifier)
           (record_pattern_body
-            (record_pattern_component
+            (type_pattern
               (modifiers
                 (modifier))
               (integral_type)
               (identifier))
-            (record_pattern_component
+            (type_pattern
               (modifiers
                 (modifier))
               (integral_type)
@@ -2019,18 +2018,17 @@ switch (value) { case Box(Point(final int x, final int y), _) -> {} }
                 (record_pattern
                   (type_identifier)
                   (record_pattern_body
-                    (record_pattern_component
+                    (type_pattern
                       (modifiers
                         (modifier))
                       (integral_type)
                       (identifier))
-                    (record_pattern_component
+                    (type_pattern
                       (modifiers
                         (modifier))
                       (integral_type)
                       (identifier))))
-                (record_pattern_component
-                  (underscore_pattern))))))
+                (underscore_pattern)))))
         (block)))))
 
 ================================================================================
