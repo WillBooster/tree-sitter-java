@@ -12,6 +12,8 @@ class C {
     for (module.A a : b) {}
     try (record; module.A r = x) {}
     g(record.A.class, module.A[]::new);
+    if (!(sealed instanceof A)) {}
+    g((record instanceof A), (sealed) -> a);
   }
 }
 
@@ -109,7 +111,27 @@ class C {
                     (scoped_type_identifier
                       (type_identifier)
                       (type_identifier))
-                    (dimensions)))))))))))
+                    (dimensions))))))
+          (if_statement
+            (parenthesized_expression
+              (unary_expression
+                (parenthesized_expression
+                  (instanceof_expression
+                    (identifier)
+                    (type_identifier)))))
+            (block))
+          (expression_statement
+            (method_invocation
+              (identifier)
+              (argument_list
+                (parenthesized_expression
+                  (instanceof_expression
+                    (identifier)
+                    (type_identifier)))
+                (lambda_expression
+                  (inferred_parameters
+                    (identifier))
+                  (identifier))))))))))
 
 ================================================================================
 Enum constants named like contextual keywords

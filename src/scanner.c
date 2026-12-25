@@ -259,6 +259,15 @@ static bool precedes_yield_operand(TSLexer *lexer) {
   return starts_word(lexer) || lexer->lookahead == '(';
 }
 
+// Reads the operator `instanceof`, the only word that can follow an operand.
+static bool scan_instanceof(TSLexer *lexer) {
+  for (const char *expected = "instanceof"; *expected; expected++) {
+    if (lexer->lookahead != *expected) return false;
+    lexer->advance(lexer, false);
+  }
+  return !identifier_part(lexer->lookahead);
+}
+
 // Tells from the text after a word whether it is a contextual keyword or an identifier of the same spelling. The caller
 // has marked the end of the word, so the runtime does not include the text read here in the token.
 static bool is_identifier_in_context(TSLexer *lexer, const Spelling *spelling) {
@@ -269,7 +278,7 @@ static bool is_identifier_in_context(TSLexer *lexer, const Spelling *spelling) {
   if (spells(spelling, "module") || spells(spelling, "open") || spells(spelling, "record") ||
       spells(spelling, "sealed")) {
     skip_whitespace_and_comments(lexer);
-    return !starts_word(lexer) && lexer->lookahead != '@';
+    return (lexer->lookahead != '@' && !starts_word(lexer)) || scan_instanceof(lexer);
   }
   return false;
 }
