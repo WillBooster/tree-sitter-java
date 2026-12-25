@@ -18,25 +18,10 @@ const DECIMAL_DIGITS = token(sep1(/[0-9]+/, /_+/));
 const DIGITS = token(choice('0', seq(/[1-9]/, optional(seq(optional(/_+/), DECIMAL_DIGITS)))));
 const HEX_DIGITS = token(sep1(/[A-Fa-f0-9]+/, /_+/));
 
-const JAVA_QUOTE = choice('"', /\\u+0022/);
-const JAVA_CR = choice('\r', /\\u+000[dD]/);
-const JAVA_LF = choice('\n', /\\u+000[aA]/);
-const JAVA_LINE_TERMINATOR = choice(seq(JAVA_CR, JAVA_LF), JAVA_CR, JAVA_LF);
-const JAVA_ENCODED_BACKSLASH = /\\u+005[cC]/;
-const JAVA_SIMPLE_ESCAPE = /[btnfrs"'\\]/;
-const JAVA_OCTAL_DIGIT = choice(/[0-7]/, /\\u+003[0-7]/);
 const JAVA_ESCAPE = choice(
-  seq('\\', choice(
-    JAVA_SIMPLE_ESCAPE,
-    seq(/[0-3]/, optional(JAVA_OCTAL_DIGIT), optional(JAVA_OCTAL_DIGIT)),
-    seq(/[4-7]/, optional(JAVA_OCTAL_DIGIT)),
-  )),
-  seq(JAVA_ENCODED_BACKSLASH, choice(
-    /[btnfrs"']/,
-    /\\u+00(22|27|5[cC]|62|66|6[eE]|72|73|74)/,
-    seq(choice(/[0-3]/, /\\u+003[0-3]/), optional(JAVA_OCTAL_DIGIT), optional(JAVA_OCTAL_DIGIT)),
-    seq(choice(/[4-7]/, /\\u+003[4-7]/), optional(JAVA_OCTAL_DIGIT)),
-  )),
+  /\\([0-3]?[0-7]{1,2}|[btnfrs"'\\]|\r?\n|\r)/,
+  /\\u+[0-9a-fA-F]{4}/,
+  /\\u+005[cC]([0-3]?[0-7]{1,2}|[btnfrs"'\\]|\\u+[0-9a-fA-F]{4})/,
 );
 
 const PREC = {
@@ -84,9 +69,7 @@ module.exports = scannerIdentifierGrammar(grammar({
     $._block_comment_end,
     $._java_whitespace,
     $.string_fragment,
-    $._non_u_string_fragment,
     $._multiline_string_fragment,
-    $._non_u_multiline_string_fragment,
     $._error_sentinel,
   ],
 
@@ -266,51 +249,18 @@ module.exports = scannerIdentifierGrammar(grammar({
 
     false: _ => 'false',
 
-    character_literal: _ => {
-      const quote = choice('\'', /\\u+0027/);
-      const encodedBackslash = /\\u+005[cC]/;
-      const unicodeCharacter = /\\u+([1-9a-fA-F][0-9a-fA-F]{3}|0[1-9a-fA-F][0-9a-fA-F]{2}|00[1346-9a-fA-F][0-9a-fA-F]|000[0-9bcefBCEF]|002[0-68-9a-fA-F]|005[0-9abd-fABD-F])/;
-      const plainCharacter = /[^\r\n'\\\u{10000}-\u{10FFFF}]/u;
-      const simpleEscape = /[btnfrs"'\\]/;
-      const octalDigit = choice(/[0-7]/, /\\u+003[0-7]/);
-      return token(seq(quote, choice(
-        plainCharacter,
-        unicodeCharacter,
-        seq('\\', choice(
-          simpleEscape,
-          seq(/[0-3]/, optional(octalDigit), optional(octalDigit)),
-          seq(/[4-7]/, optional(octalDigit)),
-        )),
-        seq(encodedBackslash, choice(
-          simpleEscape,
-          /\\u+00(22|27|5[cC]|62|66|6[eE]|72|73|74)/,
-          seq(choice(/[0-3]/, /\\u+003[0-3]/), optional(octalDigit), optional(octalDigit)),
-          seq(choice(/[4-7]/, /\\u+003[4-7]/), optional(octalDigit)),
-        )),
-      ), quote));
-    },
+    character_literal: _ => token(seq("'", choice(/[^\r\n'\\]/, JAVA_ESCAPE), "'")),
 
-    string_literal: $ => choice($._string_literal, $._multiline_string_literal),
-    _string_literal: $ => seq(
-      alias(token(prec(2, JAVA_QUOTE)), '"'),
-      javaStringContent($, false),
-      alias(token.immediate(prec(2, JAVA_QUOTE)), '"'),
+    string_literal: $ => choice(
+      seq('"', repeat(choice($.string_fragment, $.escape_sequence)), token.immediate(prec(2, '"'))),
+      seq(
+        alias(token(prec(3, /"""[ \t\f]*(\r?\n|\r)/)), '"""'),
+        repeat(choice(alias($._multiline_string_fragment, $.multiline_string_fragment), $.escape_sequence)),
+        token.immediate(prec(3, '"""')),
+      ),
     ),
-    _multiline_string_literal: $ => seq(
-      alias($._text_block_open, '"""'),
-      javaStringContent($, true),
-      alias($._text_block_close, '"""'),
-    ),
-    _text_block_open: _ => token(prec(3, seq(
-      JAVA_QUOTE, JAVA_QUOTE, JAVA_QUOTE,
-      repeat(choice(/[ \t\f]/, /\\u+00(20|09|0[cC])/)),
-      JAVA_LINE_TERMINATOR,
-    ))),
-    _text_block_close: _ => token.immediate(prec(3, seq(JAVA_QUOTE, JAVA_QUOTE, JAVA_QUOTE))),
-    _encoded_backslash_escape: _ => token.immediate(seq(JAVA_ENCODED_BACKSLASH, '\\')),
 
-    escape_sequence: _ => javaStringEscape(false),
-    _text_block_escape_sequence: _ => javaStringEscape(true),
+    escape_sequence: _ => token.immediate(JAVA_ESCAPE),
 
     null_literal: _ => 'null',
 
@@ -1486,41 +1436,6 @@ module.exports = scannerIdentifierGrammar(grammar({
     block_comment: $ => seq($._block_comment_body, $._block_comment_end),
   },
 }));
-
-/**
- * @param {Record<string, SymbolRule>} rules
- * @param {boolean} multiline
- */
-function javaStringContent(rules, multiline) {
-  const fragment = multiline ? alias(rules._multiline_string_fragment, rules.multiline_string_fragment) : rules.string_fragment;
-  const restrictedFragment = alias(
-    multiline ? rules._non_u_multiline_string_fragment : rules._non_u_string_fragment,
-    multiline ? rules.multiline_string_fragment : rules.string_fragment,
-  );
-  const escape = multiline ? alias(rules._text_block_escape_sequence, rules.escape_sequence) : rules.escape_sequence;
-  const backslash = alias(rules._encoded_backslash_escape, rules.escape_sequence);
-  return seq(
-    repeat(choice(
-      fragment,
-      escape,
-      seq(repeat1(backslash), choice(restrictedFragment, escape)),
-    )),
-    repeat(backslash),
-  );
-}
-
-/** @param {boolean} multiline */
-function javaStringEscape(multiline) {
-  const unicodeCharacter = /\\u+([1-9a-fA-F][0-9a-fA-F]{3}|0[1-9a-fA-F][0-9a-fA-F]{2}|00[1346-9a-fA-F][0-9a-fA-F]|000[0-9bcefBCEF]|002[013-9a-fA-F]|005[0-9abd-fABD-F])/;
-  const ordinary = choice(JAVA_ESCAPE, unicodeCharacter);
-  return token.immediate(multiline ? choice(
-    ordinary,
-    /\\u+000[aAdD]/,
-    seq('\\', /\r\n?|\n/),
-    seq(JAVA_ENCODED_BACKSLASH, JAVA_LINE_TERMINATOR),
-  ) : ordinary);
-}
-
 
 /**
  * @param {RuleOrLiteral} rule

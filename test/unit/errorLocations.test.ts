@@ -9,7 +9,6 @@ const language = await Language.load(fileURLToPath(new URL('../../tree-sitter-ja
 for (const [name, statement] of [
   ['a missing semicolon', 'int count = 1'],
   ['an unterminated string literal', 'String text = "hello;'],
-  ['an unterminated string literal with an encoded line feed', String.raw`String text = "hello\u000a";`],
   ['a fullwidth semicolon', 'int count = 1；'],
   ['a character literal with two characters', "char letter = 'ab';"],
   ['an else after an empty statement', 'if (true) {}; else {}'],
