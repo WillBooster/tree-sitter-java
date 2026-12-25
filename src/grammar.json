@@ -9594,6 +9594,9 @@
     "_unannotated_type",
     "module_directive"
   ],
+  "mergeable_externals": [
+    "identifier"
+  ],
   "reserved": {
     "global": [
       {
