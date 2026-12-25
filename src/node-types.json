@@ -3653,21 +3653,6 @@
     }
   },
   {
-    "type": "type_identifier",
-    "named": true,
-    "fields": {},
-    "children": {
-      "multiple": false,
-      "required": false,
-      "types": [
-        {
-          "type": "identifier",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "type_list",
     "named": true,
     "fields": {},
@@ -4422,6 +4407,10 @@
   {
     "type": "try",
     "named": false
+  },
+  {
+    "type": "type_identifier",
+    "named": true
   },
   {
     "type": "underscore_pattern",

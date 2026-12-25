@@ -81,6 +81,10 @@ clone trino https://github.com/trinodb/trino 7fe3ddece42b896d5d82862ceda62c716dd
 # BSD-3-Clause
 clone jline3 https://github.com/jline/jline3 dbf6991951f16222cd0d9c5b993b4bb40a04ee74 \
   '/terminal/src/main/java/org/jline/**/*.java'
+# LGPL-3.0; the names of its packages start with `module`.
+clone HattrickOrganizer https://github.com/ho-dev/HattrickOrganizer 42716f898d65a271d88562308259fda2d3fd0452 \
+  /src/main/java/module/playeranalysis/skillcompare/PlayerComparePanel.java \
+  /src/main/java/module/transfer/scout/TransferEingabePanel.java
 
 files=$(mktemp)
 output=$(mktemp)

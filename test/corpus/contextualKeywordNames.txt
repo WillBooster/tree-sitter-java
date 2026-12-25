@@ -1,0 +1,339 @@
+================================================================================
+Packages named like contextual keywords
+================================================================================
+
+class C {
+  record.A field;
+  sealed.A other;
+  void f() {
+    module.a.A x = new module.a.A();
+    final open.A y;
+    record.A z = module.B.f((open.A) x);
+    for (module.A a : b) {}
+    try (record; module.A r = x) {}
+    g(record.A.class, module.A[]::new);
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(program
+  (class_declaration
+    (identifier)
+    (class_body
+      (field_declaration
+        (scoped_type_identifier
+          (type_identifier)
+          (type_identifier))
+        (variable_declarator
+          (identifier)))
+      (field_declaration
+        (scoped_type_identifier
+          (type_identifier)
+          (type_identifier))
+        (variable_declarator
+          (identifier)))
+      (method_declaration
+        (void_type)
+        (identifier)
+        (formal_parameters)
+        (block
+          (local_variable_declaration
+            (scoped_type_identifier
+              (scoped_type_identifier
+                (type_identifier)
+                (type_identifier))
+              (type_identifier))
+            (variable_declarator
+              (identifier)
+              (object_creation_expression
+                (scoped_type_identifier
+                  (scoped_type_identifier
+                    (type_identifier)
+                    (type_identifier))
+                  (type_identifier))
+                (argument_list))))
+          (local_variable_declaration
+            (modifiers
+              (modifier))
+            (scoped_type_identifier
+              (type_identifier)
+              (type_identifier))
+            (variable_declarator
+              (identifier)))
+          (local_variable_declaration
+            (scoped_type_identifier
+              (type_identifier)
+              (type_identifier))
+            (variable_declarator
+              (identifier)
+              (method_invocation
+                (field_access
+                  (identifier)
+                  (identifier))
+                (identifier)
+                (argument_list
+                  (cast_expression
+                    (scoped_type_identifier
+                      (type_identifier)
+                      (type_identifier))
+                    (identifier))))))
+          (enhanced_for_statement
+            (scoped_type_identifier
+              (type_identifier)
+              (type_identifier))
+            (identifier)
+            (identifier)
+            (block))
+          (try_statement
+            (resource_specification
+              (resource
+                (identifier))
+              (resource
+                (scoped_type_identifier
+                  (type_identifier)
+                  (type_identifier))
+                (identifier)
+                (identifier)))
+            (block))
+          (expression_statement
+            (method_invocation
+              (identifier)
+              (argument_list
+                (class_literal
+                  (scoped_type_identifier
+                    (type_identifier)
+                    (type_identifier)))
+                (method_reference
+                  (array_type
+                    (scoped_type_identifier
+                      (type_identifier)
+                      (type_identifier))
+                    (dimensions)))))))))))
+
+================================================================================
+Enum constants named like contextual keywords
+================================================================================
+
+enum E { sealed, open(1), record { } }
+
+--------------------------------------------------------------------------------
+
+(program
+  (enum_declaration
+    (identifier)
+    (enum_body
+      (enum_constant
+        (identifier))
+      (enum_constant
+        (identifier)
+        (argument_list
+          (decimal_integer_literal)))
+      (enum_constant
+        (identifier)
+        (class_body)))))
+
+================================================================================
+Contextual keywords separated from their declaration
+================================================================================
+
+sealed /* a */ interface A permits B {}
+sealed @X interface D permits B {}
+record // b
+  R(int record) {}
+sealed
+abstract class S permits T {}
+
+--------------------------------------------------------------------------------
+
+(program
+  (interface_declaration
+    (modifiers
+      (modifier))
+    (block_comment)
+    (identifier)
+    (permits
+      (type_list
+        (type_identifier)))
+    (class_body))
+  (interface_declaration
+    (modifiers
+      (modifier)
+      (annotation
+        (identifier)))
+    (identifier)
+    (permits
+      (type_list
+        (type_identifier)))
+    (class_body))
+  (record_declaration
+    (line_comment)
+    (identifier)
+    (record_header
+      (record_component
+        (integral_type)
+        (identifier)))
+    (class_body))
+  (class_declaration
+    (modifiers
+      (modifier)
+      (modifier))
+    (identifier)
+    (permits
+      (type_list
+        (type_identifier)))
+    (class_body)))
+
+================================================================================
+Yield statements and variables named yield
+================================================================================
+
+class C {
+  int f() {
+    yield = 1;
+    yield += 1;
+    yield++;
+    yield--;
+    yield[0] = 1;
+    yield.g();
+    this.yield(1);
+    yield: while (a) break yield;
+    return switch (a) {
+      case 1 -> { yield +1; }
+      case 2 -> { yield - 1; }
+      case 3 -> { yield ++b; }
+      case 4 -> { yield --(b); }
+      case 5 -> { yield (b); }
+      case 6 -> { yield () -> b; }
+      case 7 -> { yield .5; }
+      case 8 -> { yield /* c */ "d"; }
+      case 9 -> { yield !b; }
+      default -> { yield yield; }
+    };
+  }
+}
+
+--------------------------------------------------------------------------------
+
+(program
+  (class_declaration
+    (identifier)
+    (class_body
+      (method_declaration
+        (integral_type)
+        (identifier)
+        (formal_parameters)
+        (block
+          (expression_statement
+            (assignment_expression
+              (identifier)
+              (decimal_integer_literal)))
+          (expression_statement
+            (assignment_expression
+              (identifier)
+              (decimal_integer_literal)))
+          (expression_statement
+            (update_expression
+              (identifier)))
+          (expression_statement
+            (update_expression
+              (identifier)))
+          (expression_statement
+            (assignment_expression
+              (array_access
+                (identifier)
+                (decimal_integer_literal))
+              (decimal_integer_literal)))
+          (expression_statement
+            (method_invocation
+              (identifier)
+              (identifier)
+              (argument_list)))
+          (expression_statement
+            (method_invocation
+              (this)
+              (identifier)
+              (argument_list
+                (decimal_integer_literal))))
+          (labeled_statement
+            (identifier)
+            (while_statement
+              (parenthesized_expression
+                (identifier))
+              (break_statement
+                (identifier))))
+          (return_statement
+            (switch_expression
+              (parenthesized_expression
+                (identifier))
+              (switch_block
+                (switch_rule
+                  (switch_label
+                    (decimal_integer_literal))
+                  (block
+                    (yield_statement
+                      (unary_expression
+                        (decimal_integer_literal)))))
+                (switch_rule
+                  (switch_label
+                    (decimal_integer_literal))
+                  (block
+                    (yield_statement
+                      (unary_expression
+                        (decimal_integer_literal)))))
+                (switch_rule
+                  (switch_label
+                    (decimal_integer_literal))
+                  (block
+                    (yield_statement
+                      (update_expression
+                        (identifier)))))
+                (switch_rule
+                  (switch_label
+                    (decimal_integer_literal))
+                  (block
+                    (yield_statement
+                      (update_expression
+                        (parenthesized_expression
+                          (identifier))))))
+                (switch_rule
+                  (switch_label
+                    (decimal_integer_literal))
+                  (block
+                    (yield_statement
+                      (parenthesized_expression
+                        (identifier)))))
+                (switch_rule
+                  (switch_label
+                    (decimal_integer_literal))
+                  (block
+                    (yield_statement
+                      (lambda_expression
+                        (formal_parameters)
+                        (identifier)))))
+                (switch_rule
+                  (switch_label
+                    (decimal_integer_literal))
+                  (block
+                    (yield_statement
+                      (decimal_floating_point_literal))))
+                (switch_rule
+                  (switch_label
+                    (decimal_integer_literal))
+                  (block
+                    (yield_statement
+                      (block_comment)
+                      (string_literal
+                        (string_fragment)))))
+                (switch_rule
+                  (switch_label
+                    (decimal_integer_literal))
+                  (block
+                    (yield_statement
+                      (unary_expression
+                        (identifier)))))
+                (switch_rule
+                  (switch_label)
+                  (block
+                    (yield_statement
+                      (identifier))))))))))))
