@@ -62,6 +62,8 @@ module.exports = scannerIdentifierGrammar(grammar({
   ],
 
   externals: $ => [
+    $.line_comment,
+    $.block_comment,
     $.string_fragment,
     $._multiline_string_fragment,
     $._recovery_whitespace,
@@ -1427,8 +1429,6 @@ module.exports = scannerIdentifierGrammar(grammar({
     // The scanner reads identifiers and leaves the words that may be keywords to this pattern, which the generator
     // compares with the keywords.
     identifier: _ => /[A-Za-z_$][A-Za-z0-9_$]*/,
-    line_comment: _ => token(/\/\/[^\r\n]*/),
-    block_comment: _ => token(/\/\*([^*]|\*+[^*\/])*(\*+\/?)?/),
   },
 }));
 

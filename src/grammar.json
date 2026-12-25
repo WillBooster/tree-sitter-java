@@ -8316,20 +8316,6 @@
     "identifier": {
       "type": "PATTERN",
       "value": "[A-Za-z_$][A-Za-z0-9_$]*"
-    },
-    "line_comment": {
-      "type": "TOKEN",
-      "content": {
-        "type": "PATTERN",
-        "value": "\\/\\/[^\\r\\n]*"
-      }
-    },
-    "block_comment": {
-      "type": "TOKEN",
-      "content": {
-        "type": "PATTERN",
-        "value": "\\/\\*([^*]|\\*+[^*\\/])*(\\*+\\/?)?"
-      }
     }
   },
   "extras": [
@@ -8446,6 +8432,14 @@
   ],
   "precedences": [],
   "externals": [
+    {
+      "type": "SYMBOL",
+      "name": "line_comment"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "block_comment"
+    },
     {
       "type": "SYMBOL",
       "name": "string_fragment"

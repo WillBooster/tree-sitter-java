@@ -7,6 +7,8 @@
 #include <stdint.h>
 
 enum TokenType {
+  LINE_COMMENT,
+  BLOCK_COMMENT,
   STRING_FRAGMENT,
   MULTILINE_STRING_FRAGMENT,
   RECOVERY_WHITESPACE,
@@ -278,6 +280,32 @@ void tree_sitter_java_external_scanner_deserialize(void *payload, const char *bu
   (void)length;
 }
 
+// Reads a comment, which the end of the input also ends. The generated lexer cannot read it, because the runtime reports
+// bytes that are not UTF-8 as an error in every token except those of this scanner, and comments of older sources contain
+// ISO-8859-1.
+static bool scan_comment(TSLexer *lexer) {
+  lexer->advance(lexer, false);
+  if (lexer->lookahead == '/') {
+    lexer->result_symbol = LINE_COMMENT;
+    while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !(lexer->lookahead == 0 && lexer->eof(lexer))) {
+      lexer->advance(lexer, false);
+    }
+  } else if (lexer->lookahead == '*') {
+    lexer->result_symbol = BLOCK_COMMENT;
+    lexer->advance(lexer, false);
+    int32_t previous = 0;
+    while (!(previous == '*' && lexer->lookahead == '/') && !(lexer->lookahead == 0 && lexer->eof(lexer))) {
+      previous = lexer->lookahead;
+      lexer->advance(lexer, false);
+    }
+    if (lexer->lookahead == '/') lexer->advance(lexer, false);
+  } else {
+    return false;
+  }
+  lexer->mark_end(lexer);
+  return true;
+}
+
 bool tree_sitter_java_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   (void)payload;
   // Error recovery makes every external symbol valid. A string fragment would then swallow the rest of the input, whereas
@@ -296,5 +324,5 @@ bool tree_sitter_java_external_scanner_scan(void *payload, TSLexer *lexer, const
     if (valid_symbols[MULTILINE_STRING_FRAGMENT]) return scan_multiline_string_fragment(lexer);
     while (whitespace(lexer->lookahead)) lexer->advance(lexer, true);
   }
-  return scan_word(lexer);
+  return lexer->lookahead == '/' ? scan_comment(lexer) : scan_word(lexer);
 }
