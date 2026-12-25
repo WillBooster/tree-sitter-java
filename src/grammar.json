@@ -8316,32 +8316,6 @@
     "identifier": {
       "type": "PATTERN",
       "value": "[A-Za-z_$][A-Za-z0-9_$]*"
-    },
-    "line_comment": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_line_comment_body"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_line_comment_end"
-        }
-      ]
-    },
-    "block_comment": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_block_comment_body"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_block_comment_end"
-        }
-      ]
     }
   },
   "extras": [
@@ -8355,11 +8329,11 @@
     },
     {
       "type": "PATTERN",
-      "value": "[ \\t\\f\\r\\n]"
+      "value": "[ \\t\\f\\r\\n\\x1a]"
     },
     {
       "type": "SYMBOL",
-      "name": "_java_whitespace"
+      "name": "_recovery_whitespace"
     }
   ],
   "conflicts": [
@@ -8460,23 +8434,11 @@
   "externals": [
     {
       "type": "SYMBOL",
-      "name": "_line_comment_body"
+      "name": "line_comment"
     },
     {
       "type": "SYMBOL",
-      "name": "_line_comment_end"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_block_comment_body"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_block_comment_end"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_java_whitespace"
+      "name": "block_comment"
     },
     {
       "type": "SYMBOL",
@@ -8485,6 +8447,10 @@
     {
       "type": "SYMBOL",
       "name": "_multiline_string_fragment"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_recovery_whitespace"
     },
     {
       "type": "SYMBOL",

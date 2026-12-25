@@ -57,19 +57,16 @@ module.exports = scannerIdentifierGrammar(grammar({
   extras: $ => [
     $.line_comment,
     $.block_comment,
-    // Raw whitespace is padding, which the generated lexer skips here and the scanner before its own tokens.
-    /[ \t\f\r\n]/,
-    $._java_whitespace,
+    /[ \t\f\r\n\x1a]/,
+    $._recovery_whitespace,
   ],
 
   externals: $ => [
-    $._line_comment_body,
-    $._line_comment_end,
-    $._block_comment_body,
-    $._block_comment_end,
-    $._java_whitespace,
+    $.line_comment,
+    $.block_comment,
     $.string_fragment,
     $._multiline_string_fragment,
+    $._recovery_whitespace,
     $._error_sentinel,
   ],
 
@@ -1432,8 +1429,6 @@ module.exports = scannerIdentifierGrammar(grammar({
     // The scanner reads identifiers and leaves the words that may be keywords to this pattern, which the generator
     // compares with the keywords.
     identifier: _ => /[A-Za-z_$][A-Za-z0-9_$]*/,
-    line_comment: $ => seq($._line_comment_body, $._line_comment_end),
-    block_comment: $ => seq($._block_comment_body, $._block_comment_end),
   },
 }));
 

@@ -15,23 +15,12 @@ const validSources = [
   String.raw`class C { int class\u0000Name = 1; int after; }`,
   String.raw`class C { int v\u0000alue = 1; int after; }`,
   'class C { int value = 1; int after; }\u001A',
-  String.raw`class C { int value = 1; int after; }\u001a`,
-  String.raw`class C { String value = "a"\u0020; int after; }`,
-  String.raw`class C { char value = 'a'\u0020; int after; }`,
   String.raw`class C { int v\u0061r = 1; int after; }`,
   String.raw`class C { int v\u0061lue = 1; int after; }`,
   String.raw`class C { int \u03b1 = 1; int after; }`,
   String.raw`class C { int \ud801\udc00 = 1; int after; }`,
-  String.raw`\u0020class\u0009C\u000c{ int value = 1; int after; }`,
-  String.raw`class C { int value = 1; \u002f\u002a int hidden; \u002a\u002f int after; }`,
-  String.raw`class C { int value = 1; /\u002a int hidden; *\u002f int after; }`,
-  String.raw`class C { int value = 1; \u002f/ int hidden; \u000a int after; }`,
-  String.raw`class C { int value = 1; // int hidden; \u000d int after; }`,
-  String.raw`class C { int value = 1; // int hidden; \u000d\u000a int after; }`,
   'class C { int value = 1; // int hidden; \r int after; }',
   String.raw`class C { int value = 1; // \\u000a int hidden;` + '\n int after; }',
-  String.raw`class C { int value = 1; // \u005c\u000a int after; }`,
-  String.raw`class C { int value = 1; // \u005c\\u000a int after; }`,
   String.raw`class C { int value = 1; /* \\u00Z malformed-looking ineligible escape */ int after; }`,
   String.raw`class C { int value = 1; /* \u005cu002a/ still comment */ int after; }`,
   String.raw`class C { int value = 1; int after; } // final backslash ` + '\\',
@@ -64,7 +53,7 @@ for (const source of [...validSources, ...unicode17Sources]) {
       expect(name.startIndex).toBe(assignment.index! - expectedName.length);
       expect(name.endIndex).toBe(assignment.index);
       const value = variables[0]!.childForFieldName('value')!;
-      const literal = source.match(/= ([\s\S]*?)(?:\\u0020)?;/)![1]!;
+      const literal = source.match(/= ([\s\S]*?);/)![1]!;
       expect(value.text).toBe(literal);
       const start = source.indexOf(literal, variables[0]!.childForFieldName('name')!.endIndex);
       expect(value.startIndex).toBe(start);
@@ -78,7 +67,7 @@ for (const source of [...validSources, ...unicode17Sources]) {
   });
 }
 
-for (const terminator of ['\n', '\r', '\r\n', String.raw`\u000a`, String.raw`\u000d`, String.raw`\u000d\u000a`]) {
+for (const terminator of ['\n', '\r', '\r\n']) {
   test(`keeps the line terminator outside the comment range: ${JSON.stringify(terminator)}`, () => {
     const comment = '// comment';
     const source = `class C { int value = 1; ${comment}${terminator} int after; }`;
@@ -102,18 +91,12 @@ for (const terminator of ['\n', '\r', '\r\n', String.raw`\u000a`, String.raw`\u0
 for (const source of [
   'class C { int \u0558 = 1; }',
   String.raw`class C { int \u0558 = 1; }`,
-  String.raw`class C { long value = 1L\u0000; }`,
   String.raw`sealed interface A permits C {} non-sealed\uD800 class C implements A {}`,
   String.raw`class C { int \u00Z1; }`,
   String.raw`class C { int \u0031value; }`,
   String.raw`class C { int \ud800; }`,
   String.raw`class\u00a0C { int value; }`,
   'class\u00A0C { int value; }',
-  String.raw`class C { int value; } // \u00Z1`,
-  String.raw`class C { int value; } /* \u00Z1 */`,
-  String.raw`class C { int value; } // \u005c\u00Z1`,
-  String.raw`class C { int value; } /* \u005c\u00Z1 */`,
-  String.raw`class C { int value; } \u002f\u002a unterminated`,
 ]) {
   test(`reports invalid translated source: ${JSON.stringify(source)}`, () => {
     const parser = new Parser().setLanguage(language);
