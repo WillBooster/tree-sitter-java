@@ -58,8 +58,8 @@ class WhenIdentifierControls {
 (program
   (record_declaration
     (identifier)
-    (record_header
-      (record_component
+    (formal_parameters
+      (formal_parameter
         (type_identifier)
         (identifier)))
     (class_body))
@@ -180,7 +180,7 @@ class WhenIdentifierControls {
                       (record_pattern
                         (type_identifier)
                         (record_pattern_body
-                          (record_pattern_component
+                          (type_pattern
                             (type_identifier)
                             (identifier)))))
                     (guard

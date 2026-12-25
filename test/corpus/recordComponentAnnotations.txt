@@ -38,11 +38,11 @@ class RecordComponentAnnotations {
     (class_body))
   (record_declaration
     (identifier)
-    (record_header
-      (record_component
+    (formal_parameters
+      (formal_parameter
         (type_identifier)
         (identifier))
-      (record_component
+      (formal_parameter
         (type_identifier)
         (identifier)))
     (class_body))
@@ -65,7 +65,7 @@ class RecordComponentAnnotations {
                   (record_pattern
                     (type_identifier)
                     (record_pattern_body
-                      (record_pattern_component
+                      (type_pattern
                         (modifiers
                           (annotation
                             (identifier)
@@ -73,7 +73,7 @@ class RecordComponentAnnotations {
                               (decimal_integer_literal))))
                         (type_identifier)
                         (identifier))
-                      (record_pattern_component
+                      (type_pattern
                         (modifiers
                           (annotation
                             (identifier))
@@ -112,20 +112,20 @@ class RecordComponentAnnotations {
                     (record_pattern
                       (type_identifier)
                       (record_pattern_body
-                        (record_pattern_component
+                        (type_pattern
                           (modifiers
                             (modifier)
                             (annotation
                               (identifier)))
                           (type_identifier)
                           (underscore_pattern))
-                        (record_pattern_component
+                        (type_pattern
                           (modifiers
                             (annotation
                               (identifier)))
                           (type_identifier)
                           (identifier))))
-                    (record_pattern_component
+                    (type_pattern
                       (modifiers
                         (annotation
                           (identifier)))
@@ -153,13 +153,13 @@ class RecordComponentAnnotations {
                       (record_pattern
                         (type_identifier)
                         (record_pattern_body
-                          (record_pattern_component
+                          (type_pattern
                             (modifiers
                               (annotation
                                 (identifier)))
                             (type_identifier)
                             (identifier))
-                          (record_pattern_component
+                          (type_pattern
                             (modifiers
                               (modifier)
                               (annotation

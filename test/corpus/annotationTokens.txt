@@ -73,8 +73,8 @@ record Container(int value) {
         (block))))
   (record_declaration
     (identifier)
-    (record_header
-      (record_component
+    (formal_parameters
+      (formal_parameter
         (integral_type)
         (identifier)))
     (class_body

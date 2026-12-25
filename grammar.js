@@ -74,7 +74,6 @@ module.exports = scannerIdentifierGrammar(grammar({
     $._literal,
     $._type,
     $._unannotated_type,
-    $.module_directive,
   ],
 
   inline: $ => [
@@ -372,23 +371,27 @@ module.exports = scannerIdentifierGrammar(grammar({
       $.array_creation_expression,
     ),
 
-    array_creation_expression: $ => prec.right(seq(
+    array_creation_expression: $ => seq(
       'new',
       repeat($.annotation),
       field('type', $._simple_type),
-      choice(
-        seq(
-          field('dimensions', repeat1($.dimensions_expr)),
-          field('dimensions', optional($.dimensions)),
-        ),
-        seq(
-          field('dimensions', $.dimensions),
-          field('value', $.array_initializer),
-        ),
+      $._array_creation_tail,
+    ),
+
+    _array_creation_tail: $ => prec.right(choice(
+      seq(
+        field('dimensions', repeat1($.dimensions_expr)),
+        field('dimensions', optional($.dimensions)),
+      ),
+      seq(
+        field('dimensions', $.dimensions),
+        field('value', $.array_initializer),
       ),
     )),
 
-    dimensions_expr: $ => seq(repeat($.annotation), '[', $.expression, ']'),
+    dimensions_expr: $ => seq(repeat($.annotation), $._index),
+
+    _index: $ => seq('[', field('index', $.expression), ']'),
 
     parenthesized_expression: $ => seq('(', $.expression, ')'),
 
@@ -403,11 +406,15 @@ module.exports = scannerIdentifierGrammar(grammar({
       seq($.primary_expression, '.', $._unqualified_object_creation_expression),
     ),
 
-    _unqualified_object_creation_expression: $ => prec.right(seq(
+    _unqualified_object_creation_expression: $ => seq(
       'new',
       field('type_arguments', optional($.type_arguments)),
       repeat($.annotation),
       field('type', $._simple_type),
+      $._creation_arguments,
+    ),
+
+    _creation_arguments: $ => prec.right(seq(
       field('arguments', $.argument_list),
       optional($.class_body),
     )),
@@ -420,9 +427,7 @@ module.exports = scannerIdentifierGrammar(grammar({
 
     array_access: $ => seq(
       field('array', $.primary_expression),
-      '[',
-      field('index', $.expression),
-      ']',
+      $._index,
     ),
 
     method_invocation: $ => seq(
@@ -438,7 +443,9 @@ module.exports = scannerIdentifierGrammar(grammar({
       field('arguments', $.argument_list),
     ),
 
-    argument_list: $ => seq('(', commaSep($.expression), ')'),
+    argument_list: $ => seq('(', optional($._expression_list), ')'),
+
+    _expression_list: $ => commaSep1($.expression),
 
     method_reference: $ => seq(
       choice($._type, $.primary_expression),
@@ -501,9 +508,7 @@ module.exports = scannerIdentifierGrammar(grammar({
       $.record_pattern,
     ),
 
-    type_pattern: $ => $._typed_pattern,
-
-    _typed_pattern: $ => seq(
+    type_pattern: $ => seq(
       optional($.modifiers),
       $._unannotated_type,
       choice($.identifier, alias('when', $.identifier), $.underscore_pattern),
@@ -519,11 +524,7 @@ module.exports = scannerIdentifierGrammar(grammar({
       $.record_pattern_body,
     )),
 
-    record_pattern_body: $ => seq('(', commaSep(choice($.record_pattern_component, $.record_pattern)), ')'),
-    record_pattern_component: $ => choice(
-      $.underscore_pattern,
-      $._typed_pattern,
-    ),
+    record_pattern_body: $ => seq('(', commaSep(choice($.underscore_pattern, $.type_pattern, $.record_pattern)), ')'),
 
     underscore_pattern: _ => '_',
 
@@ -557,19 +558,15 @@ module.exports = scannerIdentifierGrammar(grammar({
       '{', repeat($.statement), '}',
     ),
 
-    expression_statement: $ => seq(
-      $.expression,
-      ';',
-    ),
+    expression_statement: $ => seq($.expression, ';'),
+
+    _expression_end: $ => seq($.expression, ';'),
 
     labeled_statement: $ => seq(
       $.identifier, ':', $.statement,
     ),
 
-    assert_statement: $ => choice(
-      seq('assert', $.expression, ';'),
-      seq('assert', $.expression, ':', $.expression, ';'),
-    ),
+    assert_statement: $ => seq('assert', optional(seq($.expression, ':')), $._expression_end),
 
     do_statement: $ => seq(
       'do',
@@ -583,17 +580,9 @@ module.exports = scannerIdentifierGrammar(grammar({
 
     continue_statement: $ => seq('continue', optional($.identifier), ';'),
 
-    return_statement: $ => seq(
-      'return',
-      optional($.expression),
-      ';',
-    ),
+    return_statement: $ => seq('return', choice(';', $._expression_end)),
 
-    yield_statement: $ => seq(
-      'yield',
-      $.expression,
-      ';',
-    ),
+    yield_statement: $ => seq('yield', $._expression_end),
 
     synchronized_statement: $ => seq(
       'synchronized',
@@ -601,7 +590,7 @@ module.exports = scannerIdentifierGrammar(grammar({
       field('body', $.block),
     ),
 
-    throw_statement: $ => seq('throw', $.expression, ';'),
+    throw_statement: $ => seq('throw', $._expression_end),
 
     try_statement: $ => seq(
       'try',
@@ -642,8 +631,7 @@ module.exports = scannerIdentifierGrammar(grammar({
         '=',
         field('value', $.expression),
       ),
-      $.identifier,
-      $.field_access,
+      $.expression,
     ),
 
     if_statement: $ => prec.right(seq(
@@ -661,17 +649,21 @@ module.exports = scannerIdentifierGrammar(grammar({
 
     for_statement: $ => seq(
       'for', '(',
-      choice(
-        field('init', $.local_variable_declaration),
-        seq(
-          commaSep(field('init', $.expression)),
-          ';',
-        ),
-      ),
-      field('condition', optional($.expression)), ';',
-      commaSep(field('update', $.expression)), ')',
+      $._for_init,
+      $._for_condition,
+      $._for_update,
       field('body', $.statement),
     ),
+
+    _for_init: $ => choice(
+      field('init', $.local_variable_declaration),
+      seq(field('init', $._expression_list), ';'),
+      ';',
+    ),
+
+    _for_condition: $ => choice(field('condition', $._expression_end), ';'),
+
+    _for_update: $ => seq(optional(field('update', $._expression_list)), ')'),
 
     enhanced_for_statement: $ => seq(
       'for',
@@ -735,60 +727,15 @@ module.exports = scannerIdentifierGrammar(grammar({
       '}',
     ),
 
-    module_directive: $ => choice(
-      $.requires_module_directive,
-      $.exports_module_directive,
-      $.opens_module_directive,
-      $.uses_module_directive,
-      $.provides_module_directive,
-    ),
-
-    requires_module_directive: $ => seq(
-      'requires',
+    module_directive: $ => seq(
+      choice('requires', 'exports', 'opens', 'uses', 'provides'),
       repeat(field('modifiers', $.requires_modifier)),
-      field('module', $._name),
+      field('name', $._name),
+      optional(seq(choice('to', 'with'), commaSep1(field('targets', $._name)))),
       ';',
     ),
 
-    requires_modifier: _ => choice(
-      'transitive',
-      'static',
-    ),
-
-    exports_module_directive: $ => seq(
-      'exports',
-      $._qualified_package,
-    ),
-
-    _qualified_package: $ => seq(
-      field('package', $._name),
-      optional(seq(
-        'to',
-        field('modules', $._name),
-        repeat(seq(',', field('modules', $._name))),
-      )),
-      ';',
-    ),
-
-    opens_module_directive: $ => seq(
-      'opens',
-      $._qualified_package,
-    ),
-
-    uses_module_directive: $ => seq(
-      'uses',
-      field('type', $._name),
-      ';',
-    ),
-
-    provides_module_directive: $ => seq(
-      'provides',
-      field('provided', $._name),
-      'with',
-      field('provider', $._name),
-      repeat(seq(',', field('provider', $._name))),
-      ';',
-    ),
+    requires_modifier: _ => choice('transitive', 'static'),
 
     package_declaration: $ => seq(
       optional($.modifiers),
@@ -817,8 +764,7 @@ module.exports = scannerIdentifierGrammar(grammar({
 
     enum_body: $ => seq(
       '{',
-      commaSep($.enum_constant),
-      optional(','),
+      repeat(choice($.enum_constant, ',')),
       optional($.enum_body_declarations),
       '}',
     ),
@@ -935,8 +881,7 @@ module.exports = scannerIdentifierGrammar(grammar({
     constructor_declaration: $ => seq(
       optional($.modifiers),
       $._constructor_declarator,
-      optional($.throws),
-      field('body', $.block),
+      $._method_tail,
     ),
 
     _constructor_declarator: $ => seq(
@@ -978,14 +923,8 @@ module.exports = scannerIdentifierGrammar(grammar({
       'record',
       field('name', $.identifier),
       optional(field('type_parameters', $.type_parameters)),
-      field('parameters', $.record_header),
+      field('parameters', $.formal_parameters),
       $._type_declaration_tail,
-    ),
-
-    record_header: $ => seq(
-      '(',
-      commaSep(alias(choice($.formal_parameter, $.spread_parameter), $.record_component)),
-      ')',
     ),
 
     annotation_type_declaration: $ => seq(
@@ -993,7 +932,7 @@ module.exports = scannerIdentifierGrammar(grammar({
       '@',
       'interface',
       field('name', $.identifier),
-      field('body', $.class_body),
+      $._type_declaration_tail,
     ),
 
     _default_value: $ => seq(
@@ -1121,16 +1060,6 @@ module.exports = scannerIdentifierGrammar(grammar({
 
     void_type: _ => 'void',
 
-    _method_header: $ => seq(
-      optional(seq(
-        field('type_parameters', $.type_parameters),
-        repeat($.annotation),
-      )),
-      field('type', $._unannotated_type),
-      $._method_declarator,
-      optional($.throws),
-    ),
-
     _method_declarator: $ => seq(
       field('name', $.identifier),
       field('parameters', $.formal_parameters),
@@ -1167,7 +1096,7 @@ module.exports = scannerIdentifierGrammar(grammar({
     ),
 
     throws: $ => seq(
-      'throws', commaSep1($._type),
+      'throws', $.type_list,
     ),
 
     local_variable_declaration: $ => seq(
@@ -1180,6 +1109,20 @@ module.exports = scannerIdentifierGrammar(grammar({
     method_declaration: $ => seq(
       optional($.modifiers),
       $._method_header,
+    ),
+
+    _method_header: $ => seq(
+      optional(seq(
+        field('type_parameters', $.type_parameters),
+        repeat($.annotation),
+      )),
+      field('type', $._unannotated_type),
+      $._method_declarator,
+      $._method_tail,
+    ),
+
+    _method_tail: $ => seq(
+      optional($.throws),
       choice(field('body', $.block), seq(optional($._default_value), ';')),
     ),
 

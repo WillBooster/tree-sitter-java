@@ -191,8 +191,8 @@ abstract class S permits T {}
   (record_declaration
     (line_comment)
     (identifier)
-    (record_header
-      (record_component
+    (formal_parameters
+      (formal_parameter
         (integral_type)
         (identifier)))
     (class_body))

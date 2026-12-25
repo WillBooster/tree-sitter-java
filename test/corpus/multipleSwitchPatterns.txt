@@ -56,11 +56,11 @@ class MultipleSwitchPatterns {
     (class_body))
   (record_declaration
     (identifier)
-    (record_header
-      (record_component
+    (formal_parameters
+      (formal_parameter
         (type_identifier)
         (identifier))
-      (record_component
+      (formal_parameter
         (type_identifier)
         (identifier)))
     (class_body))
@@ -156,20 +156,18 @@ class MultipleSwitchPatterns {
                       (record_pattern
                         (type_identifier)
                         (record_pattern_body
-                          (record_pattern_component
+                          (type_pattern
                             (type_identifier)
                             (underscore_pattern))
-                          (record_pattern_component
-                            (underscore_pattern)))))
+                          (underscore_pattern))))
                     (pattern
                       (record_pattern
                         (type_identifier)
                         (record_pattern_body
-                          (record_pattern_component
+                          (type_pattern
                             (type_identifier)
                             (underscore_pattern))
-                          (record_pattern_component
-                            (underscore_pattern))))))
+                          (underscore_pattern)))))
                   (expression_statement
                     (decimal_integer_literal)))
                 (switch_rule

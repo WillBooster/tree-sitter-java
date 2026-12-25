@@ -29,8 +29,8 @@ class UsesConfig {
     (class_body
       (record_declaration
         (identifier)
-        (record_header
-          (record_component
+        (formal_parameters
+          (formal_parameter
             (integral_type)
             (identifier)))
         (class_body))
@@ -39,11 +39,11 @@ class UsesConfig {
         (type_parameters
           (type_parameter
             (type_identifier)))
-        (record_header
-          (record_component
+        (formal_parameters
+          (formal_parameter
             (type_identifier)
             (identifier))
-          (record_component
+          (formal_parameter
             (type_identifier)
             (identifier)))
         (super_interfaces
@@ -59,8 +59,8 @@ class UsesConfig {
           (annotation
             (identifier)))
         (identifier)
-        (record_header
-          (record_component
+        (formal_parameters
+          (formal_parameter
             (type_identifier)
             (identifier)))
         (class_body
