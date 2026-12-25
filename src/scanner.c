@@ -195,6 +195,86 @@ static void scan_ascii_identifier_run(TSLexer *lexer, Spelling *spelling) {
   }
 }
 
+// Reads a comment, which the end of the input also ends. The generated lexer cannot read it, because the runtime reports
+// bytes that are not UTF-8 as an error in every token except those of this scanner, and comments of older sources contain
+// ISO-8859-1.
+static bool skip_comment(TSLexer *lexer) {
+  lexer->advance(lexer, false);
+  if (lexer->lookahead == '/') {
+    lexer->result_symbol = LINE_COMMENT;
+    while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !(lexer->lookahead == 0 && lexer->eof(lexer))) {
+      lexer->advance(lexer, false);
+    }
+  } else if (lexer->lookahead == '*') {
+    lexer->result_symbol = BLOCK_COMMENT;
+    lexer->advance(lexer, false);
+    int32_t previous = 0;
+    while (!(previous == '*' && lexer->lookahead == '/') && !(lexer->lookahead == 0 && lexer->eof(lexer))) {
+      previous = lexer->lookahead;
+      lexer->advance(lexer, false);
+    }
+    if (lexer->lookahead == '/') lexer->advance(lexer, false);
+  } else {
+    return false;
+  }
+  return true;
+}
+
+static bool spells(const Spelling *spelling, const char *word) {
+  return spelling->text[0] == word[0] && compare_keyword(word, spelling) == 0;
+}
+
+static void skip_whitespace_and_comments(TSLexer *lexer) {
+  do {
+    while (whitespace(lexer->lookahead)) lexer->advance(lexer, false);
+  } while (lexer->lookahead == '/' && skip_comment(lexer));
+}
+
+static bool starts_word(TSLexer *lexer) {
+  return lexer->lookahead == '\\' || identifier_start(lexer->lookahead);
+}
+
+// Tells whether an operand follows `yield`. At the start of a statement, the only place where the keyword is valid, a
+// variable of that name is followed by an assignment, an update, a selector, or a colon instead.
+static bool precedes_yield_operand(TSLexer *lexer) {
+  int32_t character = lexer->lookahead;
+  if (starts_word(lexer) || character == '"' || character == '\'' || character == '!' || character == '~' ||
+      character == '(' || ((uint32_t)character - '0') < 10) {
+    return true;
+  }
+  if (character != '.' && character != '+' && character != '-') return false;
+  lexer->advance(lexer, false);
+  if (character == '.') return ((uint32_t)lexer->lookahead - '0') < 10;
+  if (lexer->lookahead != character) return lexer->lookahead != '=';
+  lexer->advance(lexer, false);
+  skip_whitespace_and_comments(lexer);
+  return starts_word(lexer) || lexer->lookahead == '(';
+}
+
+// Reads the operator `instanceof`, the only word that can follow an operand.
+static bool scan_instanceof(TSLexer *lexer) {
+  for (const char *expected = "instanceof"; *expected; expected++) {
+    if (lexer->lookahead != *expected) return false;
+    lexer->advance(lexer, false);
+  }
+  return !identifier_part(lexer->lookahead);
+}
+
+// Tells from the text after a word whether it is a contextual keyword or an identifier of the same spelling. The caller
+// has marked the end of the word, so the runtime does not include the text read here in the token.
+static bool is_identifier_in_context(TSLexer *lexer, const Spelling *spelling) {
+  if (spells(spelling, "yield")) {
+    skip_whitespace_and_comments(lexer);
+    return !precedes_yield_operand(lexer);
+  }
+  if (spells(spelling, "module") || spells(spelling, "open") || spells(spelling, "record") ||
+      spells(spelling, "sealed")) {
+    skip_whitespace_and_comments(lexer);
+    return (lexer->lookahead != '@' && !starts_word(lexer)) || scan_instanceof(lexer);
+  }
+  return false;
+}
+
 // Reads an identifier, but leaves a word that may be a keyword, including the `non` of `non-sealed`, to the generated
 // lexer, which knows where each keyword is valid. Keywords spelled with a Unicode escape or an ignorable character are
 // unsupported: the generated lexer reads neither, so it may split such a word at the escape.
@@ -206,10 +286,10 @@ static bool scan_identifier(TSLexer *lexer, int32_t character) {
     scan_ascii_identifier_run(lexer, &spelling);
     if (!next_identifier_part(lexer, &character)) break;
   }
+  if (is_keyword(&spelling) && !is_identifier_in_context(lexer, &spelling)) return false;
   lexer->result_symbol = IDENTIFIER;
-  return !(is_keyword(&spelling) ||
-           (character == '-' && spelling.length == 3 && spelling.text[0] == 'n' && spelling.text[1] == 'o' &&
-            spelling.text[2] == 'n'));
+  return !(character == '-' && spelling.length == 3 && spelling.text[0] == 'n' && spelling.text[1] == 'o' &&
+            spelling.text[2] == 'n');
 }
 
 // A word that is no keyword stays one token where no identifier is valid either, so that the generated lexer does not
@@ -280,32 +360,6 @@ void tree_sitter_java_external_scanner_deserialize(void *payload, const char *bu
   (void)length;
 }
 
-// Reads a comment, which the end of the input also ends. The generated lexer cannot read it, because the runtime reports
-// bytes that are not UTF-8 as an error in every token except those of this scanner, and comments of older sources contain
-// ISO-8859-1.
-static bool scan_comment(TSLexer *lexer) {
-  lexer->advance(lexer, false);
-  if (lexer->lookahead == '/') {
-    lexer->result_symbol = LINE_COMMENT;
-    while (lexer->lookahead != '\n' && lexer->lookahead != '\r' && !(lexer->lookahead == 0 && lexer->eof(lexer))) {
-      lexer->advance(lexer, false);
-    }
-  } else if (lexer->lookahead == '*') {
-    lexer->result_symbol = BLOCK_COMMENT;
-    lexer->advance(lexer, false);
-    int32_t previous = 0;
-    while (!(previous == '*' && lexer->lookahead == '/') && !(lexer->lookahead == 0 && lexer->eof(lexer))) {
-      previous = lexer->lookahead;
-      lexer->advance(lexer, false);
-    }
-    if (lexer->lookahead == '/') lexer->advance(lexer, false);
-  } else {
-    return false;
-  }
-  lexer->mark_end(lexer);
-  return true;
-}
-
 bool tree_sitter_java_external_scanner_scan(void *payload, TSLexer *lexer, const bool *valid_symbols) {
   (void)payload;
   // Error recovery makes every external symbol valid. A string fragment would then swallow the rest of the input, whereas
@@ -324,5 +378,8 @@ bool tree_sitter_java_external_scanner_scan(void *payload, TSLexer *lexer, const
     if (valid_symbols[MULTILINE_STRING_FRAGMENT]) return scan_multiline_string_fragment(lexer);
     while (whitespace(lexer->lookahead)) lexer->advance(lexer, true);
   }
-  return lexer->lookahead == '/' ? scan_comment(lexer) : scan_word(lexer);
+  if (lexer->lookahead != '/') return scan_word(lexer);
+  if (!skip_comment(lexer)) return false;
+  lexer->mark_end(lexer);
+  return true;
 }
