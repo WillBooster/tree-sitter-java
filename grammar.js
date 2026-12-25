@@ -104,6 +104,7 @@ module.exports = scannerIdentifierGrammar(grammar({
   inline: $ => [
     $._name,
     $._simple_type,
+    $._primitive_type,
     $._class_type,
     $._generic_type_name,
     $._class_literal_type,
@@ -119,10 +120,11 @@ module.exports = scannerIdentifierGrammar(grammar({
     [$.array_type, $._unannotated_type],
     [$.primary_expression, $._class_literal_type_name, $.array_type],
     [$.primary_expression, $._class_literal_type_name, $.method_reference, $.scoped_identifier, $.scoped_type_identifier],
-    [$.modifiers, $.annotated_type],
+    [$.modifiers, $.annotated_type, $._annotated_primitive_type, $._annotated_reference_type],
     [$.instanceof_expression, $.annotated_type],
     [$.modifiers, $.annotated_type, $.module_declaration, $.package_declaration],
-    [$._unannotated_type, $.primary_expression, $.inferred_parameters],
+    [$._reference_type, $.primary_expression, $.inferred_parameters],
+    [$._reference_type, $.primary_expression],
     [$._unannotated_type, $.primary_expression],
     [$._unannotated_type, $.generic_type],
     [$.generic_type, $.primary_expression],
@@ -328,13 +330,13 @@ module.exports = scannerIdentifierGrammar(grammar({
     cast_expression: $ => prec.right(PREC.CAST, choice(
       seq(
         '(',
-        field('type', $._type),
+        field('type', choice($._primitive_type, alias($._annotated_primitive_type, $.annotated_type))),
         ')',
         field('value', $.expression),
       ),
       seq(
         '(',
-        sep1(field('type', $._type), '&'),
+        sep1(field('type', $._reference_type), '&'),
         ')',
         field('value', choice(
           $.primary_expression,
@@ -1296,16 +1298,25 @@ module.exports = scannerIdentifierGrammar(grammar({
       choice($._class_type, $.array_type),
     ),
 
+    _annotated_primitive_type: $ => seq(
+      repeat1($._annotation),
+      $._primitive_type,
+    ),
+
     _unannotated_type: $ => choice(
       $._simple_type,
       $.array_type,
     ),
 
     _simple_type: $ => choice(
+      $._primitive_type,
+      $._class_type,
+    ),
+
+    _primitive_type: $ => choice(
       $.integral_type,
       $.floating_point_type,
       $.boolean_type,
-      $._class_type,
     ),
 
     _class_type: $ => choice(

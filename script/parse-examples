@@ -66,6 +66,12 @@ clone halo https://github.com/halo-dev/halo 6664a2cf953770b54c92b31cf064ce93adf8
 clone spring-framework https://github.com/spring-projects/spring-framework ced0465389d4f53bf05d858017a274ac957d669d \
   '/spring-core/src/main/java/org/springframework/core/**/*.java' \
   '/spring-web/src/main/java/org/springframework/http/**/*.java'
+# Apache-2.0
+clone hello-ebpf https://github.com/parttimenerd/hello-ebpf 425e411fe10725bc635dadfa4ea016c685d1ccc0 \
+  '/bpf-samples/src/main/java/**/*.java'
+# BSD-3-Clause
+clone jline3 https://github.com/jline/jline3 dbf6991951f16222cd0d9c5b993b4bb40a04ee74 \
+  '/terminal/src/main/java/org/jline/**/*.java'
 
 files=$(mktemp)
 output=$(mktemp)
