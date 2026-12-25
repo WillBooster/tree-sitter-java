@@ -892,7 +892,7 @@ module.exports = scannerIdentifierGrammar(grammar({
 
     superclass: $ => seq(
       'extends',
-      commaSep1($._type),
+      $.type_list,
     ),
 
     super_interfaces: $ => seq(

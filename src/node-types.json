@@ -3362,11 +3362,11 @@
     "named": true,
     "fields": {},
     "children": {
-      "multiple": true,
+      "multiple": false,
       "required": true,
       "types": [
         {
-          "type": "_type",
+          "type": "type_list",
           "named": true
         }
       ]

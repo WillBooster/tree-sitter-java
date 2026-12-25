@@ -421,7 +421,8 @@ abstract class ColoredPoint extends Point {
       (modifier))
     (identifier)
     (superclass
-      (type_identifier))
+      (type_list
+        (type_identifier)))
     (class_body)))
 
 ================================================================================
@@ -504,13 +505,15 @@ interface Bottom extends Left, Right {}
   (interface_declaration
     (identifier)
     (superclass
-      (type_identifier))
+      (type_list
+        (type_identifier)))
     (class_body))
   (interface_declaration
     (identifier)
     (superclass
-      (type_identifier)
-      (type_identifier))
+      (type_list
+        (type_identifier)
+        (type_identifier)))
     (class_body)))
 
 ================================================================================
@@ -1092,7 +1095,8 @@ non-sealed interface C extends A {}
       (modifier))
     (identifier)
     (superclass
-      (type_identifier))
+      (type_list
+        (type_identifier)))
     (class_body)))
 
 ================================================================================
