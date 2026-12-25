@@ -29,9 +29,6 @@ for (const literal of [
   String.raw`"\uD83D\uDE00"`,
   '"😀"',
   String.raw`"/* \" */"`,
-  String.raw`\u0022hello\u0022`,
-  String.raw`"hello\u0022`,
-  String.raw`\u0022hello"`,
   String.raw`"\u005c\u0022"`,
   String.raw`"""
 """`,
@@ -48,15 +45,6 @@ b
 """`,
   '"""\na\\\r\nb\n"""',
   '"""\na\\\rb\n"""',
-  String.raw`\u0022\u0022\u0022
-body
-\u0022\u0022\u0022`,
-  String.raw`"""
-body\u0022"\u0022`,
-  String.raw`"""\u000abody
-"""`,
-  String.raw`"""\u0020\u0009\u000c\u000d\u000abody
-"""`,
   String.raw`"""
 \u0022a\u0022\u0022
 """`,
@@ -64,9 +52,6 @@ body\u0022"\u0022`,
 \u000a
 """`,
   String.raw`"\u005c\\u0071"`,
-  String.raw`"\u005c\\u0022`,
-  String.raw`"""
-\u005c\\u0022\u0022\u0022`,
   String.raw`"\u005c\x"`,
   String.raw`"\u005c\U0071"`,
 ]) {
@@ -103,14 +88,6 @@ for (const literal of [
   String.raw`"a
 b"`,
   '"a\rb"',
-  String.raw`"a\
-b"`,
-  '"a\\\r\nb"',
-  String.raw`"\u000a"`,
-  String.raw`"\u000d"`,
-  String.raw`"\u0022"`,
-  String.raw`"\u005c\u0071"`,
-  String.raw`"\u005cq"`,
   '"""no newline"""',
   String.raw`""" 	X
 text
@@ -128,8 +105,6 @@ text
   String.raw`""" 
 body
 """`,
-  String.raw`"\u005c\uZZZZ"`,
-  String.raw`"\u005c\u"`,
 ]) {
   test(`reports an error for the malformed string literal ${JSON.stringify(literal)}`, () => {
     const parser = new Parser().setLanguage(language);

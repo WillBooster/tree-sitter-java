@@ -13,9 +13,7 @@ enum TokenType {
   BLOCK_COMMENT_END,
   JAVA_WHITESPACE,
   STRING_FRAGMENT,
-  NON_U_STRING_FRAGMENT,
   MULTILINE_STRING_FRAGMENT,
-  NON_U_MULTILINE_STRING_FRAGMENT,
   ERROR_SENTINEL,
   IDENTIFIER,
 };
@@ -290,61 +288,29 @@ static bool scan_fragment_characters(TSLexer *lexer, bool multiline) {
   return read;
 }
 
-// Reads the content of a string literal up to its next quote or backslash; `non_u` refuses a leading `u`. Before a line
-// terminator, raw or encoded, it yields an empty ERROR_SENTINEL, which no rule accepts, so that the parser detects the
-// unterminated literal there; otherwise, the fallback lexing of error recovery would read the line terminator as
-// whitespace, which is valid between any two tokens, and continue the literal on the next line.
-static bool scan_string_fragment(TSLexer *lexer, bool non_u) {
-  if (lexer->lookahead == '\\' || lexer->lookahead == '\r' || lexer->lookahead == '\n') {
-    Translation state = {false, false};
-    int32_t character;
+// Reads the content of a string literal up to its next quote or backslash. Before a line terminator, it yields an empty
+// ERROR_SENTINEL, which no rule accepts, so that the parser detects the unterminated literal there; otherwise, the
+// fallback lexing of error recovery would read the line terminator as whitespace, which is valid between any two tokens,
+// and continue the literal on the next line.
+static bool scan_string_fragment(TSLexer *lexer) {
+  if (lexer->lookahead == '\r' || lexer->lookahead == '\n') {
     lexer->result_symbol = ERROR_SENTINEL;
-    lexer->mark_end(lexer);
-    return next_character(lexer, &state, &character) && (character == '\r' || character == '\n');
+    return true;
   }
-  if (non_u && lexer->lookahead == 'u') return false;
-  lexer->result_symbol = non_u ? NON_U_STRING_FRAGMENT : STRING_FRAGMENT;
+  lexer->result_symbol = STRING_FRAGMENT;
   return scan_fragment_characters(lexer, false);
 }
 
-// Reads one quote, raw or encoded as `\u0022`.
-static bool scan_quote(TSLexer *lexer) {
-  if (lexer->lookahead == '"') {
-    lexer->advance(lexer, false);
-    return true;
-  }
-  if (lexer->lookahead != '\\') return false;
-  lexer->advance(lexer, false);
-  if (lexer->lookahead != 'u') return false;
-  do {
-    lexer->advance(lexer, false);
-  } while (lexer->lookahead == 'u');
-  for (const char *digit = "0022"; *digit; digit++) {
-    if (lexer->lookahead != *digit) return false;
+// Reads the content of a text block up to its next quote or backslash. One or two leading quotes belong to the fragment,
+// but three close the text block and are left to the generated lexer.
+static bool scan_multiline_string_fragment(TSLexer *lexer) {
+  lexer->result_symbol = MULTILINE_STRING_FRAGMENT;
+  unsigned quotes = 0;
+  while (lexer->lookahead == '"') {
+    if (++quotes == 3) return false;
     lexer->advance(lexer, false);
   }
-  return true;
-}
-
-// Reads the content of a text block up to its next quote or backslash; `non_u` refuses a leading `u`. One or two leading
-// quotes, raw or encoded, belong to the fragment, but three close the text block and are left to the generated lexer.
-static bool scan_multiline_string_fragment(TSLexer *lexer, bool non_u) {
-  lexer->result_symbol = non_u ? NON_U_MULTILINE_STRING_FRAGMENT : MULTILINE_STRING_FRAGMENT;
-  if (lexer->lookahead != '"' && lexer->lookahead != '\\') {
-    if (non_u && lexer->lookahead == 'u') return false;
-    return scan_fragment_characters(lexer, true);
-  }
-  if (!scan_quote(lexer)) return false;
-  lexer->mark_end(lexer);
-  if (lexer->lookahead == '"' || lexer->lookahead == '\\') {
-    if (!scan_quote(lexer)) return true;
-    lexer->mark_end(lexer);
-    if (lexer->lookahead == '"' || lexer->lookahead == '\\') {
-      return !scan_quote(lexer);
-    }
-  }
-  scan_fragment_characters(lexer, true);
-  return true;
+  return scan_fragment_characters(lexer, true) || quotes > 0;
 }
 
 void *tree_sitter_java_external_scanner_create(void) { return NULL; }
@@ -401,12 +367,8 @@ bool tree_sitter_java_external_scanner_scan(void *payload, TSLexer *lexer, const
   // comment from a block comment. Raw whitespace stays a token there, which lets recovery resume in any state after
   // skipping an unrecognized character.
   if (valid_symbols[ERROR_SENTINEL]) return scan_token(lexer, valid_symbols, true);
-  if (valid_symbols[STRING_FRAGMENT] || valid_symbols[NON_U_STRING_FRAGMENT]) {
-    return scan_string_fragment(lexer, !valid_symbols[STRING_FRAGMENT]);
-  }
-  if (valid_symbols[MULTILINE_STRING_FRAGMENT] || valid_symbols[NON_U_MULTILINE_STRING_FRAGMENT]) {
-    return scan_multiline_string_fragment(lexer, !valid_symbols[MULTILINE_STRING_FRAGMENT]);
-  }
+  if (valid_symbols[STRING_FRAGMENT]) return scan_string_fragment(lexer);
+  if (valid_symbols[MULTILINE_STRING_FRAGMENT]) return scan_multiline_string_fragment(lexer);
   if (valid_symbols[LINE_COMMENT_END] || valid_symbols[BLOCK_COMMENT_END]) return scan_comment_end(lexer, valid_symbols);
   if (valid_symbols[JAVA_WHITESPACE]) {
     // Raw whitespace becomes the padding of the next token, which places a missing token that error recovery inserts
