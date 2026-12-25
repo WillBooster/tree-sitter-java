@@ -178,7 +178,7 @@ class WhenIdentifierControls {
                   (switch_label
                     (pattern
                       (record_pattern
-                        (identifier)
+                        (type_identifier)
                         (record_pattern_body
                           (record_pattern_component
                             (type_identifier)

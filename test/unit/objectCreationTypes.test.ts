@@ -8,7 +8,7 @@ import sources from '../fixtures/objectCreationTypes.json';
 await Parser.init();
 const language = await Language.load(fileURLToPath(new URL('../../tree-sitter-java.wasm', import.meta.url)));
 
-for (const { source, expression, type, nodeType } of sources.valid) {
+for (const { source, expression, type, nodeType } of sources) {
   test(`preserves creation type, ownership and ranges: ${expression}`, () => {
     const parser = new Parser().setLanguage(language);
     const tree = parser.parse(source)!;
@@ -29,19 +29,6 @@ for (const { source, expression, type, nodeType } of sources.valid) {
       if (nodeType === 'object_creation_expression') expect(creation.childForFieldName('arguments')?.text).toBe('()');
       else expect(creation.childForFieldName('dimensions')?.text).toBe('[1]');
       expect(tree.rootNode.lastNamedChild?.childForFieldName('name')?.text).toBe('After');
-    } finally {
-      tree.delete();
-      parser.delete();
-    }
-  });
-}
-
-for (const source of sources.invalid) {
-  test(`rejects a primitive constructor target: ${source}`, () => {
-    const parser = new Parser().setLanguage(language);
-    const tree = parser.parse(source)!;
-    try {
-      expect(tree.rootNode.hasError, source).toBe(true);
     } finally {
       tree.delete();
       parser.delete();

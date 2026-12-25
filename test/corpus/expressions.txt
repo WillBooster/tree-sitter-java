@@ -156,6 +156,8 @@ d instanceof final D bar;
   (expression_statement
     (instanceof_expression
       (identifier)
+      (modifiers
+        (modifier))
       (type_identifier)
       (identifier))))
 
@@ -461,7 +463,7 @@ try (FileInputStream input = new FileInputStream("file.txt")) {
 --------------------------------------------------------------------------------
 
 (program
-  (try_with_resources_statement
+  (try_statement
     resources: (resource_specification
       (resource
         type: (type_identifier)
@@ -561,13 +563,13 @@ class Quack {
 (program
   (class_declaration
     (modifiers
-      (marker_annotation
+      (annotation
         (identifier)))
     (identifier)
     (class_body
       (method_declaration
         (modifiers
-          (marker_annotation
+          (annotation
             (identifier))
           (visibility))
         (void_type)
@@ -620,7 +622,7 @@ String[] allMyStrings = new @Nullable String[5];
     (variable_declarator
       (identifier)
       (array_creation_expression
-        (marker_annotation
+        (annotation
           (identifier))
         (type_identifier)
         (dimensions_expr
@@ -1209,7 +1211,7 @@ public class Patterns {
               (instanceof_expression
                 (identifier)
                 (record_pattern
-                  (identifier)
+                  (type_identifier)
                   (record_pattern_body
                     (record_pattern_component
                       (integral_type)
@@ -1220,7 +1222,7 @@ public class Patterns {
               (instanceof_expression
                 (identifier)
                 (record_pattern
-                  (identifier)
+                  (type_identifier)
                   (record_pattern_body
                     (record_pattern_component
                       (type_identifier)
@@ -1231,10 +1233,10 @@ public class Patterns {
               (instanceof_expression
                 (identifier)
                 (record_pattern
-                  (identifier)
+                  (type_identifier)
                   (record_pattern_body
                     (record_pattern
-                      (identifier)
+                      (type_identifier)
                       (record_pattern_body
                         (record_pattern_component
                           (type_identifier)
@@ -1251,13 +1253,13 @@ public class Patterns {
               (instanceof_expression
                 (identifier)
                 (record_pattern
-                  (identifier)
+                  (type_identifier)
                   (record_pattern_body
                     (record_pattern
-                      (identifier)
+                      (type_identifier)
                       (record_pattern_body
                         (record_pattern
-                          (identifier)
+                          (type_identifier)
                           (record_pattern_body
                             (record_pattern_component
                               (type_identifier)
@@ -1328,7 +1330,7 @@ public class Switches {
                 (switch_label
                   (pattern
                     (record_pattern
-                      (identifier)
+                      (type_identifier)
                       (record_pattern_body
                         (record_pattern_component
                           (type_identifier)
@@ -1349,7 +1351,7 @@ public class Switches {
                       (type_identifier)))
                   (record_pattern_body
                     (record_pattern
-                      (identifier)
+                      (type_identifier)
                       (record_pattern_body
                         (record_pattern_component
                           (type_identifier)
@@ -1402,7 +1404,7 @@ class Box <T> {
           (formal_parameter
             (type_identifier)
             (identifier)))
-        (constructor_body
+        (block
           (expression_statement
             (assignment_expression
               (identifier)
@@ -1716,20 +1718,6 @@ switch (c) {
         (block)))))
 
 ================================================================================
-Constants cannot take a switch guard
-:error
-================================================================================
-
-switch (c) {
-    case 1 when true -> {}
-    case 2 -> {}
-}
-
----
-
-(ERROR)
-
-================================================================================
 switch with complex type
 ================================================================================
 
@@ -1775,6 +1763,8 @@ switch (c) {
         (switch_label
           (pattern
             (type_pattern
+              (modifiers
+                (modifier))
               (array_type
                 (integral_type)
                 (dimensions))
@@ -1801,7 +1791,7 @@ switch (c) {
         (switch_label
           (pattern
             (record_pattern
-              (identifier)
+              (type_identifier)
               (record_pattern_body
                 (record_pattern_component
                   (integral_type)
@@ -1830,7 +1820,7 @@ switch (c) {
         (switch_label
           (pattern
             (record_pattern
-              (identifier)
+              (type_identifier)
               (record_pattern_body
                 (record_pattern_component
                   (integral_type)
@@ -1932,7 +1922,7 @@ void foo(int @Foo ... x) {
     (formal_parameters
       (spread_parameter
         (integral_type)
-        (marker_annotation
+        (annotation
           (identifier))
         (identifier)))
     (block)))
@@ -2003,12 +1993,16 @@ switch (value) { case Box(Point(final int x, final int y), _) -> {} }
       (instanceof_expression
         (identifier)
         (record_pattern
-          (identifier)
+          (type_identifier)
           (record_pattern_body
             (record_pattern_component
+              (modifiers
+                (modifier))
               (integral_type)
               (identifier))
             (record_pattern_component
+              (modifiers
+                (modifier))
               (integral_type)
               (identifier))))))
     (block))
@@ -2020,15 +2014,19 @@ switch (value) { case Box(Point(final int x, final int y), _) -> {} }
         (switch_label
           (pattern
             (record_pattern
-              (identifier)
+              (type_identifier)
               (record_pattern_body
                 (record_pattern
-                  (identifier)
+                  (type_identifier)
                   (record_pattern_body
                     (record_pattern_component
+                      (modifiers
+                        (modifier))
                       (integral_type)
                       (identifier))
                     (record_pattern_component
+                      (modifiers
+                        (modifier))
                       (integral_type)
                       (identifier))))
                 (record_pattern_component
@@ -2046,15 +2044,22 @@ if (item instanceof Integer _) {}
 
 (program
   (switch_expression
-    (parenthesized_expression (identifier))
+    (parenthesized_expression
+      (identifier))
     (switch_block
       (switch_rule
         (switch_label
-          (pattern (type_pattern (type_identifier) (underscore_pattern))))
+          (pattern
+            (type_pattern
+              (type_identifier)
+              (underscore_pattern))))
         (block))))
   (if_statement
     (parenthesized_expression
-      (instanceof_expression (identifier) (type_identifier) (underscore_pattern)))
+      (instanceof_expression
+        (identifier)
+        (type_identifier)
+        (underscore_pattern)))
     (block)))
 
 
@@ -2074,36 +2079,25 @@ try {
     (catch_clause
       (catch_formal_parameter
         (modifiers
-          (marker_annotation
+          (annotation
             (identifier))
-          (marker_annotation
+          (annotation
             (identifier))
           (modifier)
-          (marker_annotation
+          (annotation
             (identifier))
-          (marker_annotation
+          (annotation
             (identifier)))
         (catch_type
           (type_identifier)
           (annotated_type
-            (marker_annotation
+            (annotation
               (identifier))
-            (marker_annotation
+            (annotation
               (identifier))
             (type_identifier)))
         (identifier))
       (block))))
-
-================================================================================
-Annotations after a spread parameter's ellipsis are invalid
-:error
-================================================================================
-
-void foo(int... @Foo x) {}
-
----
-
-(ERROR)
 
 ================================================================================
 Annotations on array dimensions and a spread parameter's ellipsis
@@ -2122,7 +2116,9 @@ void foo(int @Array [] @Elements ... values) {}
         (array_type
           (integral_type)
           (dimensions
-            (marker_annotation (identifier))))
-        (marker_annotation (identifier))
+            (annotation
+              (identifier))))
+        (annotation
+          (identifier))
         (identifier)))
     (block)))

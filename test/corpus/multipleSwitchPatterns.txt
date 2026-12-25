@@ -53,7 +53,7 @@ class MultipleSwitchPatterns {
 (program
   (annotation_type_declaration
     (identifier)
-    (annotation_type_body))
+    (class_body))
   (record_declaration
     (identifier)
     (record_header
@@ -118,14 +118,17 @@ class MultipleSwitchPatterns {
                   (switch_label
                     (pattern
                       (type_pattern
-                        (marker_annotation
-                          (identifier))
+                        (modifiers
+                          (annotation
+                            (identifier))
+                          (modifier))
                         (type_identifier)
                         (underscore_pattern)))
                     (pattern
                       (type_pattern
-                        (marker_annotation
-                          (identifier))
+                        (modifiers
+                          (annotation
+                            (identifier)))
                         (type_identifier)
                         (underscore_pattern))))
                   (expression_statement
@@ -151,7 +154,7 @@ class MultipleSwitchPatterns {
                   (switch_label
                     (pattern
                       (record_pattern
-                        (identifier)
+                        (type_identifier)
                         (record_pattern_body
                           (record_pattern_component
                             (type_identifier)
@@ -160,7 +163,7 @@ class MultipleSwitchPatterns {
                             (underscore_pattern)))))
                     (pattern
                       (record_pattern
-                        (identifier)
+                        (type_identifier)
                         (record_pattern_body
                           (record_pattern_component
                             (type_identifier)

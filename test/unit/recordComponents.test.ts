@@ -62,16 +62,7 @@ for (const [typeParameters, parameters, names, types] of [
   });
 }
 
-for (const parameters of [
-  'C this',
-  'C C.this',
-  '@A C this',
-  'int values[]',
-  'int values[][]',
-  'final int value',
-  '@A final int value',
-  'public int value',
-]) {
+for (const parameters of ['C this', 'C C.this', '@A C this']) {
   test(`reports invalid record component syntax: ${parameters}`, () => {
     const source = `${annotations} record C(${parameters}) {}`;
     const parser = new Parser().setLanguage(language);

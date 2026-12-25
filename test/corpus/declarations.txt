@@ -98,24 +98,25 @@ module com.foo { }
 
 (program
   (module_declaration
-    (annotation
-      (identifier)
-      (annotation_argument_list
-        (element_value_pair
-          (identifier)
-          (decimal_integer_literal))
-        (element_value_pair
-          (identifier)
-          (string_literal
-            (string_fragment)))
-        (element_value_pair
-          (identifier)
-          (string_literal
-            (string_fragment)))
-        (element_value_pair
-          (identifier)
-          (string_literal
-            (string_fragment)))))
+    (modifiers
+      (annotation
+        (identifier)
+        (annotation_argument_list
+          (element_value_pair
+            (identifier)
+            (decimal_integer_literal))
+          (element_value_pair
+            (identifier)
+            (string_literal
+              (string_fragment)))
+          (element_value_pair
+            (identifier)
+            (string_literal
+              (string_fragment)))
+          (element_value_pair
+            (identifier)
+            (string_literal
+              (string_fragment))))))
     (scoped_identifier
       (identifier)
       (identifier))
@@ -132,15 +133,17 @@ module with marker annotation
 
 (program
   (module_declaration
-    (marker_annotation
-      (identifier))
+    (modifiers
+      (annotation
+        (identifier)))
     (scoped_identifier
       (identifier)
       (identifier))
     (module_body))
   (module_declaration
-    (marker_annotation
-      (identifier))
+    (modifiers
+      (annotation
+        (identifier)))
     (scoped_identifier
       (identifier)
       (identifier))
@@ -157,11 +160,12 @@ module com.foo {}
 
 (program
   (module_declaration
-    (annotation
-      (identifier)
-      (annotation_argument_list
-        (string_literal
-          (string_fragment))))
+    (modifiers
+      (annotation
+        (identifier)
+        (annotation_argument_list
+          (string_literal
+            (string_fragment)))))
     (scoped_identifier
       (identifier)
       (identifier))
@@ -483,7 +487,7 @@ interface Top {
 (program
   (interface_declaration
     (identifier)
-    (interface_body)))
+    (class_body)))
 
 ================================================================================
 interface declaration with extends
@@ -502,14 +506,14 @@ interface Bottom extends Left, Right {}
     (extends_interfaces
       (type_list
         (type_identifier)))
-    (interface_body))
+    (class_body))
   (interface_declaration
     (identifier)
     (extends_interfaces
       (type_list
         (type_identifier)
         (type_identifier)))
-    (interface_body)))
+    (class_body)))
 
 ================================================================================
 interface with annotation type declaration
@@ -522,7 +526,7 @@ interface with annotation type declaration
 (program
   (annotation_type_declaration
     (identifier)
-    (annotation_type_body)))
+    (class_body)))
 
 ================================================================================
 method declaration
@@ -597,7 +601,7 @@ class Point {
           (formal_parameter
             type: (integral_type)
             name: (identifier)))
-        body: (constructor_body
+        body: (block
           (expression_statement
             (assignment_expression
               left: (field_access
@@ -613,7 +617,7 @@ class Point {
       (constructor_declaration
         name: (identifier)
         parameters: (formal_parameters)
-        body: (constructor_body
+        body: (block
           (explicit_constructor_invocation
             constructor: (this)
             arguments: (argument_list
@@ -671,7 +675,7 @@ public class Inner1<T> {
                     (identifier)
                     (identifier)
                     (this)))
-                (constructor_body)))))))))
+                (block)))))))))
 
 ================================================================================
 Receiver parameter with additional parameters
@@ -699,7 +703,7 @@ public class A {
           (receiver_parameter
             (type_identifier)
             (this)))
-        (constructor_body))
+        (block))
       (constructor_declaration
         (modifiers
           (visibility))
@@ -711,7 +715,7 @@ public class A {
           (formal_parameter
             (type_identifier)
             (identifier)))
-        (constructor_body)))))
+        (block)))))
 
 ================================================================================
 throws
@@ -849,7 +853,7 @@ public @interface Foo {
     (modifiers
       (visibility))
     name: (identifier)
-    body: (annotation_type_body
+    body: (class_body
       (enum_declaration
         name: (identifier)
         body: (enum_body
@@ -930,8 +934,9 @@ public class Usecase {
         name: (identifier)
         parameters: (record_header
           (record_component
-            (marker_annotation
-              name: (identifier))
+            (modifiers
+              (annotation
+                name: (identifier)))
             type: (type_identifier)
             name: (identifier)))
         body: (class_body
@@ -959,7 +964,7 @@ interface I { record R(int a) {} }
 (program
   (interface_declaration
     (identifier)
-    (interface_body
+    (class_body
       (record_declaration
         (identifier)
         (record_header
@@ -1075,7 +1080,7 @@ non-sealed interface C extends A {}
       (type_list
         (type_identifier)
         (type_identifier)))
-    (interface_body))
+    (class_body))
   (class_declaration
     (modifiers
       (modifier))
@@ -1091,7 +1096,7 @@ non-sealed interface C extends A {}
     (extends_interfaces
       (type_list
         (type_identifier)))
-    (interface_body)))
+    (class_body)))
 
 ================================================================================
 Reserved identifiers
@@ -1116,10 +1121,11 @@ public class Keywords {
     (modifiers
       (visibility))
     (identifier)
-    (annotation_type_body
-      (annotation_type_element_declaration
+    (class_body
+      (method_declaration
         (type_identifier)
-        (identifier))))
+        (identifier)
+        (formal_parameters))))
   (class_declaration
     (modifiers
       (visibility))
@@ -1180,7 +1186,7 @@ public class Anno {
                 (this)
                 (identifier))
               (object_creation_expression
-                (marker_annotation
+                (annotation
                   (identifier))
                 (type_identifier)
                 (argument_list)))))))))
@@ -1224,21 +1230,21 @@ public class A {
           (visibility))
         (identifier)
         (formal_parameters)
-        (constructor_body
+        (block
           (return_statement
             (object_creation_expression
               (type_arguments
                 (annotated_type
-                  (marker_annotation
+                  (annotation
                     (identifier))
                   (type_identifier)))
-              (marker_annotation
+              (annotation
                 (identifier))
               (generic_type
                 (type_identifier)
                 (type_arguments
                   (annotated_type
-                    (marker_annotation
+                    (annotation
                       (identifier))
                     (type_identifier))))
               (argument_list

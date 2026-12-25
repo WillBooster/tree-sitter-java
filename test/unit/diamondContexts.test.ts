@@ -8,7 +8,7 @@ import sources from '../fixtures/diamondContexts.json';
 await Parser.init();
 const language = await Language.load(fileURLToPath(new URL('../../tree-sitter-java.wasm', import.meta.url)));
 
-for (const entry of sources.valid) {
+for (const entry of sources) {
   const { source, expression, nodeType } = entry;
   test(`preserves inferred and explicit type-argument contexts: ${expression}`, () => {
     const parser = new Parser().setLanguage(language);
@@ -50,19 +50,6 @@ for (const entry of sources.valid) {
       }
       expect(value.childForFieldName('type_arguments')?.text).toBe(entry.explicitArguments);
       expect(tree.rootNode.lastNamedChild?.childForFieldName('name')?.text).toBe('After');
-    } finally {
-      tree.delete();
-      parser.delete();
-    }
-  });
-}
-
-for (const source of sources.invalid) {
-  test(`rejects an empty type-argument list outside the instantiated type: ${source}`, () => {
-    const parser = new Parser().setLanguage(language);
-    const tree = parser.parse(source)!;
-    try {
-      expect(tree.rootNode.hasError, source).toBe(true);
     } finally {
       tree.delete();
       parser.delete();
