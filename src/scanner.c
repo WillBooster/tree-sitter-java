@@ -101,9 +101,7 @@ static bool identifier_part(int32_t character) {
   return identifier_class(character) != IDENTIFIER_OTHER;
 }
 
-// Reads a comment, which the end of the input also ends. The generated lexer cannot read it, because the runtime reports
-// bytes that are not UTF-8 as an error in every token except those of this scanner, and comments of older sources contain
-// ISO-8859-1.
+// Older sources contain ISO-8859-1 in comments. Only the external scanner accepts those non-UTF-8 bytes.
 static bool skip_comment(TSLexer *lexer) {
   lexer->advance(lexer, false);
   if (lexer->lookahead == '/') {
@@ -114,6 +112,7 @@ static bool skip_comment(TSLexer *lexer) {
   } else if (lexer->lookahead == '*') {
     lexer->result_symbol = BLOCK_COMMENT;
     lexer->advance(lexer, false);
+    // At EOF the runtime reports an unterminated block comment as an error when we return its token.
     lexer->scan_block_comment(lexer, 0);
   } else {
     return false;
