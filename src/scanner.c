@@ -5,6 +5,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 enum TokenType {
   LINE_COMMENT,
@@ -16,25 +17,7 @@ enum TokenType {
   IDENTIFIER,
 };
 
-// grammar.js fails unless this lists the grammar's keywords that an identifier could spell, sorted in ASCII order.
-static const char *const KEYWORDS[] = {
-  "_", "abstract", "assert", "boolean", "break", "byte", "case", "catch", "char", "class", "const", "continue",
-  "default", "do", "double", "else", "enum", "exports", "extends", "false", "final", "finally", "float", "for",
-  "goto", "if", "implements", "import", "instanceof", "int", "interface", "long", "module", "native", "new", "null",
-  "open", "opens", "package", "permits", "private", "protected", "provides", "public", "record", "requires", "return",
-  "sealed", "short", "static", "strictfp", "super", "switch", "synchronized", "this", "throw", "throws", "to",
-  "transient", "transitive", "true", "try", "uses", "void", "volatile", "when", "while", "with", "yield",
-};
-
-#define KEYWORD_COUNT (sizeof(KEYWORDS) / sizeof(KEYWORDS[0]))
 #define MAX_KEYWORD_LENGTH (sizeof("synchronized") - 1)
-#define SPELLING_OVERFLOW (MAX_KEYWORD_LENGTH + 1)
-
-// Offsets into KEYWORDS for first byte '_' (0x5f) through 'y' (0x79), plus trailing KEYWORD_COUNT sentinel.
-static const uint8_t KEYWORD_FIRST_CHAR_OFFSET[] = {
-  0, 1, 1, 3, 6, 12, 15, 19, 24, 25, 25, 31, 31, 31, 32, 33, 36, 38, 44, 44, 47, 54, 62, 63, 65, 68, 68, 69,
-};
-_Static_assert(sizeof(KEYWORD_FIRST_CHAR_OFFSET) == ('y' - '_') + 2, "KEYWORD_FIRST_CHAR_OFFSET size");
 
 static int hex_value(int32_t character) {
   uint32_t digit = (uint32_t)character - '0';
@@ -80,8 +63,7 @@ static bool ascii_identifier_start(int32_t character) {
 }
 
 static bool ascii_identifier_part(int32_t character) {
-  return (((uint32_t)character | 32u) - 'a') < 26 || ((uint32_t)character - '0') < 10 || character == '_' ||
-         character == '$';
+  return ascii_identifier_start(character) || ((uint32_t)character - '0') < 10;
 }
 
 // Returns the class of a character that is not ASCII.
@@ -119,85 +101,7 @@ static bool identifier_part(int32_t character) {
   return identifier_class(character) != IDENTIFIER_OTHER;
 }
 
-typedef struct {
-  char text[MAX_KEYWORD_LENGTH];
-  unsigned length;
-} Spelling;
-
-static void spell_ascii(Spelling *spelling, int32_t character) {
-  if (spelling->length < MAX_KEYWORD_LENGTH) {
-    spelling->text[spelling->length++] = (char)character;
-  } else {
-    spelling->length = SPELLING_OVERFLOW;
-  }
-}
-
-// Adds a character of an identifier to the spelling that a keyword comparison sees. No keyword contains an ignorable
-// character, and `compare_keyword` relies on the spelling holding no NUL, which one would otherwise put there.
-static void spell(Spelling *spelling, int32_t character) {
-  if (spelling->length > MAX_KEYWORD_LENGTH) return;
-  if (character >= 0 && character < 0x80 && !ascii_ignorable(character)) {
-    spell_ascii(spelling, character);
-  } else {
-    spelling->length = SPELLING_OVERFLOW;
-  }
-}
-
-static int compare_keyword(const char *keyword, const Spelling *spelling) {
-  for (unsigned i = 1; i < spelling->length; i++) {
-    int order = (unsigned char)keyword[i] - (unsigned char)spelling->text[i];
-    if (order != 0) return order;
-  }
-  return (unsigned char)keyword[spelling->length];
-}
-
-static bool is_keyword(const Spelling *spelling) {
-  if (spelling->length == 0 || spelling->length > MAX_KEYWORD_LENGTH) return false;
-  unsigned bucket = (unsigned)(unsigned char)spelling->text[0] - '_';
-  if (bucket > ('y' - '_')) return false;
-  unsigned low = KEYWORD_FIRST_CHAR_OFFSET[bucket];
-  unsigned high = KEYWORD_FIRST_CHAR_OFFSET[bucket + 1];
-  while (low < high) {
-    unsigned middle = (low + high) / 2;
-    int order = compare_keyword(KEYWORDS[middle], spelling);
-    if (order == 0) return true;
-    if (order < 0) low = middle + 1;
-    else high = middle;
-  }
-  return false;
-}
-
-// Reads the next character of an identifier, or marks the end of the identifier before it and returns false;
-// `character` is then the character that ends it. The lookahead is 0 at the end of the input, too.
-static bool next_identifier_part(TSLexer *lexer, int32_t *character) {
-  if (lexer->lookahead == '\\') {
-    lexer->mark_end(lexer);
-    *character = scan_escaped_code_point(lexer);
-    return identifier_part(*character);
-  }
-  *character = lexer->lookahead;
-  if (identifier_part(*character) && (*character != 0 || !lexer->eof(lexer))) {
-    lexer->advance(lexer, false);
-    return true;
-  }
-  lexer->mark_end(lexer);
-  return false;
-}
-
-static void scan_ascii_identifier_run(TSLexer *lexer, Spelling *spelling) {
-  if (spelling->length > MAX_KEYWORD_LENGTH) {
-    while (ascii_identifier_part(lexer->lookahead)) lexer->advance(lexer, false);
-    return;
-  }
-  while (ascii_identifier_part(lexer->lookahead)) {
-    spell_ascii(spelling, lexer->lookahead);
-    lexer->advance(lexer, false);
-  }
-}
-
-// Reads a comment, which the end of the input also ends. The generated lexer cannot read it, because the runtime reports
-// bytes that are not UTF-8 as an error in every token except those of this scanner, and comments of older sources contain
-// ISO-8859-1.
+// Older sources contain ISO-8859-1 in comments. Only the external scanner accepts those non-UTF-8 bytes.
 static bool skip_comment(TSLexer *lexer) {
   lexer->advance(lexer, false);
   if (lexer->lookahead == '/') {
@@ -208,20 +112,12 @@ static bool skip_comment(TSLexer *lexer) {
   } else if (lexer->lookahead == '*') {
     lexer->result_symbol = BLOCK_COMMENT;
     lexer->advance(lexer, false);
-    int32_t previous = 0;
-    while (!(previous == '*' && lexer->lookahead == '/') && !(lexer->lookahead == 0 && lexer->eof(lexer))) {
-      previous = lexer->lookahead;
-      lexer->advance(lexer, false);
-    }
-    if (lexer->lookahead == '/') lexer->advance(lexer, false);
+    // At EOF the runtime reports an unterminated block comment as an error when we return its token.
+    lexer->scan_block_comment(lexer, 0);
   } else {
     return false;
   }
   return true;
-}
-
-static bool spells(const Spelling *spelling, const char *word) {
-  return spelling->text[0] == word[0] && compare_keyword(word, spelling) == 0;
 }
 
 static void skip_whitespace_and_comments(TSLexer *lexer) {
@@ -262,47 +158,62 @@ static bool scan_instanceof(TSLexer *lexer) {
 
 // Tells from the text after a word whether it is a contextual keyword or an identifier of the same spelling. The caller
 // has marked the end of the word, so the runtime does not include the text read here in the token.
-static bool is_identifier_in_context(TSLexer *lexer, const Spelling *spelling) {
-  if (spells(spelling, "yield")) {
+static bool is_identifier_in_context(TSLexer *lexer, const char *spelling) {
+  if (strcmp(spelling, "yield") == 0) {
     skip_whitespace_and_comments(lexer);
     return !precedes_yield_operand(lexer);
   }
-  if (spells(spelling, "module") || spells(spelling, "open") || spells(spelling, "record") ||
-      spells(spelling, "sealed")) {
+  if (strcmp(spelling, "module") == 0 || strcmp(spelling, "open") == 0 || strcmp(spelling, "record") == 0 ||
+      strcmp(spelling, "sealed") == 0) {
     skip_whitespace_and_comments(lexer);
     return (lexer->lookahead != '@' && !starts_word(lexer)) || scan_instanceof(lexer);
   }
   return false;
 }
 
-// Reads an identifier, but leaves a word that may be a keyword, including the `non` of `non-sealed`, to the generated
-// lexer, which knows where each keyword is valid. Keywords spelled with a Unicode escape or an ignorable character are
-// unsupported: the generated lexer reads neither, so it may split such a word at the escape.
-static bool scan_identifier(TSLexer *lexer, int32_t character) {
-  Spelling spelling;
-  spelling.length = character < '_' ? SPELLING_OVERFLOW : 0;
-  for (;;) {
-    spell(&spelling, character);
-    scan_ascii_identifier_run(lexer, &spelling);
-    if (!next_identifier_part(lexer, &character)) break;
-  }
-  if (is_keyword(&spelling) && !is_identifier_in_context(lexer, &spelling)) return false;
-  lexer->result_symbol = IDENTIFIER;
-  return !(character == '-' && spelling.length == 3 && spelling.text[0] == 'n' && spelling.text[1] == 'o' &&
-            spelling.text[2] == 'n');
+static bool has_identifier_part(TSLexer *lexer) {
+  return identifier_part(lexer->lookahead) && (lexer->lookahead != 0 || !lexer->eof(lexer));
 }
 
-// A word that is no keyword stays one token where no identifier is valid either, so that the generated lexer does not
-// read a keyword from its start (e.g. `extends` from `extendsα`).
-static bool scan_word(TSLexer *lexer) {
-  int32_t character = lexer->lookahead;
-  if (character == '\\') {
-    character = scan_escaped_code_point(lexer);
-    return identifier_start(character) && scan_identifier(lexer, character);
-  }
-  if (!identifier_start(character)) return false;
+static bool advance_identifier_part(TSLexer *lexer) {
+  if (lexer->lookahead == '\\') return identifier_part(scan_escaped_code_point(lexer));
+  if (!has_identifier_part(lexer)) return false;
   lexer->advance(lexer, false);
-  return scan_identifier(lexer, character);
+  return true;
+}
+
+static bool scan_possible_keyword(TSLexer *lexer, char *spelling) {
+  unsigned length = 0;
+  while (length < MAX_KEYWORD_LENGTH &&
+         ((lexer->lookahead >= 'a' && lexer->lookahead <= 'z') || lexer->lookahead == '_')) {
+    spelling[length++] = (char)lexer->lookahead;
+    lexer->advance(lexer, false);
+  }
+  spelling[length] = '\0';
+  return length && lexer->lookahead != '\\' && !has_identifier_part(lexer);
+}
+
+// Only the generated lexer knows which keywords are active. A Unicode suffix can turn a keyword
+// prefix into an identifier, so the scanner must check the whole word before deferring to it.
+static bool scan_word(TSLexer *lexer) {
+  if (lexer->lookahead == '\\') {
+    if (!identifier_start(scan_escaped_code_point(lexer))) return false;
+  } else {
+    if (!identifier_start(lexer->lookahead)) return false;
+    char spelling[MAX_KEYWORD_LENGTH + 1];
+    if (scan_possible_keyword(lexer, spelling)) {
+      lexer->mark_end(lexer);
+      if (!is_identifier_in_context(lexer, spelling)) return false;
+      lexer->result_symbol = IDENTIFIER;
+      return true;
+    }
+  }
+  do {
+    while (ascii_identifier_part(lexer->lookahead)) lexer->advance(lexer, false);
+    lexer->mark_end(lexer);
+  } while (advance_identifier_part(lexer));
+  lexer->result_symbol = IDENTIFIER;
+  return true;
 }
 
 // Reads the characters of a fragment, which excludes quotes, backslashes, and, outside text blocks, line terminators,

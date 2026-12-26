@@ -65,7 +65,7 @@ test('parses Unicode-encoded identifiers in linear time', { timeout: 60_000 }, (
 
 test('parses repeated openings of an unterminated comment in linear time', { timeout: 60_000 }, () => {
   const opening = '/* body\n';
-  expectLinearParsing(opening.repeat(20_000), opening.repeat(200_000), false);
+  expectLinearParsing(opening.repeat(20_000), opening.repeat(200_000));
 });
 
 test('recovers from an unterminated string literal on each line in linear time', { timeout: 60_000 }, () => {

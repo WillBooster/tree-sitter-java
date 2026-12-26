@@ -9,11 +9,6 @@
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
-const fs = require('node:fs');
-const path = require('node:path');
-
-const SCANNER_KEYWORDS = scannerKeywords();
-
 const JAVA_ESCAPE = choice(
   /\\([0-3]?[0-7]{1,2}|[btnfrs"'\\]|\r?\n|\r)/,
   /\\u+[0-9a-fA-F]{4}/,
@@ -47,7 +42,7 @@ const PREC = {
   CLASS_LITERAL: 17,
 };
 
-module.exports = scannerIdentifierGrammar(grammar({
+module.exports = grammar({
   name: 'java',
 
   extras: $ => [
@@ -64,7 +59,11 @@ module.exports = scannerIdentifierGrammar(grammar({
     $._multiline_string_fragment,
     $._recovery_whitespace,
     $._error_sentinel,
+    $.identifier,
   ],
+
+  // The scanner never consults the identifier flag, so enabling it in a merged state cannot change the scan.
+  mergeableExternals: $ => [$.identifier],
 
   supertypes: $ => [
     $.expression,
@@ -1143,7 +1142,7 @@ module.exports = scannerIdentifierGrammar(grammar({
     // compares with the keywords.
     identifier: _ => /[A-Za-z_$][A-Za-z0-9_$]*/,
   },
-}));
+});
 
 /**
  * @param {RuleOrLiteral} rule
@@ -1172,32 +1171,4 @@ function commaSep1(rule) {
  */
 function commaSep(rule) {
   return optional(commaSep1(rule));
-}
-
-/** Reads the spellings of `KEYWORDS` in src/scanner.c. */
-function scannerKeywords() {
-  const scanner = fs.readFileSync(path.join(__dirname, 'src/scanner.c'), 'utf8');
-  return [...scanner.match(/\bKEYWORDS\[\] = \{([^}]*)\}/)[1].matchAll(/"([^"]+)"/g)].map(([, spelling]) => spelling);
-}
-
-/** Declares identifiers as an external token, which the scanner reads. */
-function scannerIdentifierGrammar(result) {
-  const {rules, externals} = result.grammar;
-  const keywords = new Set();
-  for (const rule of Object.values(rules)) collectKeywords(rule, keywords);
-  const sorted = [...keywords].sort();
-  if (sorted.join() !== SCANNER_KEYWORDS.join()) throw new Error(`KEYWORDS in src/scanner.c must list ${sorted.join(' ')}, sorted`);
-  externals.push({type: 'SYMBOL', name: 'identifier'});
-  // The scanner returns an identifier for every word that is no keyword without checking whether one is valid, and no
-  // other token starts with such a word, so states may merge even if only one of them accepts an identifier.
-  result.grammar.mergeable_externals = ['identifier'];
-  return result;
-}
-
-/** Collects the spellings of the keywords that the identifier pattern also matches. */
-function collectKeywords(rule, keywords) {
-  if (rule.type === 'STRING' && /^[A-Za-z_][A-Za-z0-9_]*$/.test(rule.value)) keywords.add(rule.value);
-  if (rule.type === 'TOKEN' || rule.type === 'IMMEDIATE_TOKEN') return;
-  if (rule.content) collectKeywords(rule.content, keywords);
-  rule.members?.forEach(member => collectKeywords(member, keywords));
 }
