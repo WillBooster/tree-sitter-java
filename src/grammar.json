@@ -1643,19 +1643,8 @@
           "value": "new"
         },
         {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "annotation"
-          }
-        },
-        {
-          "type": "FIELD",
-          "name": "type",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_simple_type"
-          }
+          "type": "SYMBOL",
+          "name": "_creation_type"
         },
         {
           "type": "SYMBOL",
@@ -1850,6 +1839,19 @@
           }
         },
         {
+          "type": "SYMBOL",
+          "name": "_creation_type"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_creation_arguments"
+        }
+      ]
+    },
+    "_creation_type": {
+      "type": "SEQ",
+      "members": [
+        {
           "type": "REPEAT",
           "content": {
             "type": "SYMBOL",
@@ -1863,10 +1865,6 @@
             "type": "SYMBOL",
             "name": "_simple_type"
           }
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_creation_arguments"
         }
       ]
     },

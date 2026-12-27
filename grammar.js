@@ -372,8 +372,7 @@ module.exports = grammar({
 
     array_creation_expression: $ => seq(
       'new',
-      repeat($.annotation),
-      field('type', $._simple_type),
+      $._creation_type,
       $._array_creation_tail,
     ),
 
@@ -408,9 +407,13 @@ module.exports = grammar({
     _unqualified_object_creation_expression: $ => seq(
       'new',
       field('type_arguments', optional($.type_arguments)),
+      $._creation_type,
+      $._creation_arguments,
+    ),
+
+    _creation_type: $ => seq(
       repeat($.annotation),
       field('type', $._simple_type),
-      $._creation_arguments,
     ),
 
     _creation_arguments: $ => prec.right(seq(
