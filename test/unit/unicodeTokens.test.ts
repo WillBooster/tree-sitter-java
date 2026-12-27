@@ -89,8 +89,6 @@ for (const terminator of ['\n', '\r', '\r\n']) {
 }
 
 for (const source of [
-  'class C { int \u0558 = 1; }',
-  String.raw`class C { int \u0558 = 1; }`,
   String.raw`sealed interface A permits C {} non-sealed\uD800 class C implements A {}`,
   String.raw`class C { int \u00Z1; }`,
   String.raw`class C { int \u0031value; }`,

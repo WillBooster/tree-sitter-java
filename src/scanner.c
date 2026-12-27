@@ -1,7 +1,5 @@
 #include "tree_sitter/parser.h"
 
-#include "identifierRanges.h"
-
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -66,29 +64,14 @@ static bool ascii_identifier_part(int32_t character) {
   return ascii_identifier_start(character) || ((uint32_t)character - '0') < 10;
 }
 
-// Returns the class of a character that is not ASCII.
-static unsigned identifier_class(int32_t character) {
-  unsigned block = sizeof(IDENTIFIER_BLOCKS) / sizeof(IDENTIFIER_BLOCKS[0]) - 1;
-  while (character < IDENTIFIER_BLOCKS[block].first) block--;
-  const uint8_t *run = &IDENTIFIER_RUNS[IDENTIFIER_BLOCKS[block].offset];
-  uint32_t end = (uint32_t)IDENTIFIER_BLOCKS[block].first;
-  unsigned class = IDENTIFIER_OTHER;
-  for (;;) {
-    uint32_t value = 0;
-    unsigned shift = 0;
-    do {
-      value |= (*run & 0x7fu) << shift;
-      shift += 7;
-    } while (*run++ & 0x80u);
-    end += value >> 1;
-    if ((uint32_t)character < end) return class;
-    class = (class + 1 + (value & 1)) % IDENTIFIER_CLASS_COUNT;
-  }
+// Java uses ASCII punctuation and whitespace between tokens. Accept the other Unicode scalars
+// in names without carrying a table of character categories for diagnostics.
+static bool non_ascii_scalar(int32_t character) {
+  return character >= 0x80 && (character < 0xd800 || character > 0xdfff);
 }
 
 static bool identifier_start(int32_t character) {
-  if (character < 0x80) return ascii_identifier_start(character);
-  return identifier_class(character) == IDENTIFIER_START;
+  return ascii_identifier_start(character) || non_ascii_scalar(character);
 }
 
 static bool ascii_ignorable(int32_t character) {
@@ -97,8 +80,7 @@ static bool ascii_ignorable(int32_t character) {
 
 static bool identifier_part(int32_t character) {
   if (character < 0) return false;
-  if (character < 0x80) return ascii_identifier_part(character) || ascii_ignorable(character);
-  return identifier_class(character) != IDENTIFIER_OTHER;
+  return ascii_identifier_part(character) || ascii_ignorable(character) || non_ascii_scalar(character);
 }
 
 // Older sources contain ISO-8859-1 in comments. Only the external scanner accepts those non-UTF-8 bytes.
