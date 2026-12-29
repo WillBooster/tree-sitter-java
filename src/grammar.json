@@ -402,49 +402,53 @@
                 "type": "FIELD",
                 "name": "value",
                 "content": {
-                  "type": "CHOICE",
-                  "members": [
-                    {
-                      "type": "SYMBOL",
-                      "name": "primary_expression"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_postfix_update_expression"
-                      },
-                      "named": true,
-                      "value": "update_expression"
-                    },
-                    {
-                      "type": "ALIAS",
-                      "content": {
-                        "type": "SYMBOL",
-                        "name": "_unary_complement_expression"
-                      },
-                      "named": true,
-                      "value": "unary_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "cast_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "switch_expression"
-                    },
-                    {
-                      "type": "SYMBOL",
-                      "name": "lambda_expression"
-                    }
-                  ]
+                  "type": "SYMBOL",
+                  "name": "_reference_cast_operand"
                 }
               }
             ]
           }
         ]
       }
+    },
+    "_reference_cast_operand": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "primary_expression"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_postfix_update_expression"
+          },
+          "named": true,
+          "value": "update_expression"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_unary_complement_expression"
+          },
+          "named": true,
+          "value": "unary_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "cast_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "switch_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "lambda_expression"
+        }
+      ]
     },
     "assignment_expression": {
       "type": "PREC_RIGHT",
@@ -1225,26 +1229,8 @@
                     "type": "FIELD",
                     "name": "name",
                     "content": {
-                      "type": "CHOICE",
-                      "members": [
-                        {
-                          "type": "SYMBOL",
-                          "name": "identifier"
-                        },
-                        {
-                          "type": "ALIAS",
-                          "content": {
-                            "type": "STRING",
-                            "value": "when"
-                          },
-                          "named": true,
-                          "value": "identifier"
-                        },
-                        {
-                          "type": "SYMBOL",
-                          "name": "underscore_pattern"
-                        }
-                      ]
+                      "type": "SYMBOL",
+                      "name": "_pattern_name"
                     }
                   }
                 ]
@@ -2468,6 +2454,28 @@
         }
       ]
     },
+    "_pattern_name": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "identifier"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "STRING",
+            "value": "when"
+          },
+          "named": true,
+          "value": "identifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "underscore_pattern"
+        }
+      ]
+    },
     "type_pattern": {
       "type": "SEQ",
       "members": [
@@ -2488,26 +2496,8 @@
           "name": "_unannotated_type"
         },
         {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SYMBOL",
-              "name": "identifier"
-            },
-            {
-              "type": "ALIAS",
-              "content": {
-                "type": "STRING",
-                "value": "when"
-              },
-              "named": true,
-              "value": "identifier"
-            },
-            {
-              "type": "SYMBOL",
-              "name": "underscore_pattern"
-            }
-          ]
+          "type": "SYMBOL",
+          "name": "_pattern_name"
         }
       ]
     },
