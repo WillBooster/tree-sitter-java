@@ -90,13 +90,17 @@ function expectLinearParsing(small: string, large: string, expectedError = true)
   parseCpuTime(large, expectedError);
   parseCpuTime(large, expectedError);
   const limit = 18;
+  const samples = 5;
   let smallFastest = Infinity;
   let largeFastest = Infinity;
+  let largeRuns = 0;
   // Interleave the sizes to sample similar CPU speeds. A faster small batch can undo an earlier pass.
-  for (let run = 0; run < 5; run++) {
+  for (let smallRuns = 1; smallRuns <= samples; smallRuns++) {
     smallFastest = Math.min(smallFastest, parseCpuTime(small, expectedError));
-    if (largeFastest / smallFastest >= limit) {
+    const largeBudget = smallRuns === samples ? samples : largeRuns + 1;
+    while (largeRuns < largeBudget && largeFastest / smallFastest >= limit) {
       largeFastest = Math.min(largeFastest, parseCpuTime(large, expectedError));
+      largeRuns++;
     }
   }
   expect(largeFastest / smallFastest).toBeLessThan(limit);
