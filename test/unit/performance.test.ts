@@ -25,9 +25,7 @@ test('uses a Wasm build built from the current parser', () => {
 // ten times as long, against a hundred times for quadratic recovery. The ratio catches a cost that grows faster than
 // the input even on a slow CI runner. The parses are timed in the CPU time of the thread that runs them: wall-clock
 // time is inflated unevenly by the test files running alongside, and the process's CPU time also counts the engine's
-// background threads, which compile the Wasm build and collect garbage during the parses. 2,000 and 20,000 lines are
-// measured after warm-up parses and in alternation, each keeping its fastest run; their ratio is about 10 locally, and
-// 18 leaves a margin over that while failing for growth faster than about n^1.25.
+// background threads, which compile the Wasm build and collect garbage during the parses.
 test('recovers from an error on each line in linear time', { timeout: 60_000 }, () => {
   const small = '# a\n'.repeat(2000);
   const large = '# a\n'.repeat(20_000);
@@ -91,16 +89,24 @@ function unicodeSource(count: number): string {
 function expectLinearParsing(small: string, large: string, expectedError = true): void {
   parseCpuTime(large, expectedError);
   parseCpuTime(large, expectedError);
+  const limit = 18;
+  const samples = 5;
   let smallFastest = Infinity;
   let largeFastest = Infinity;
-  for (let run = 0; run < 5; run++) {
+  let largeRuns = 0;
+  // Interleave the sizes to sample similar CPU speeds. A faster small batch can undo an earlier pass.
+  for (let smallRuns = 1; smallRuns <= samples; smallRuns++) {
     smallFastest = Math.min(smallFastest, parseCpuTime(small, expectedError));
-    largeFastest = Math.min(largeFastest, parseCpuTime(large, expectedError));
+    const largeBudget = smallRuns === samples ? samples : largeRuns + 1;
+    while (largeRuns < largeBudget && largeFastest / smallFastest >= limit) {
+      largeFastest = Math.min(largeFastest, parseCpuTime(large, expectedError));
+      largeRuns++;
+    }
   }
-  expect(largeFastest / smallFastest).toBeLessThan(18);
+  expect(largeFastest / smallFastest).toBeLessThan(limit);
 }
 
-function parseCpuTime(source: string, expectedError = true): number {
+function parseCpuTime(source: string, expectedError: boolean): number {
   const start = process.threadCpuUsage();
   let elapsed = 0;
   let parses = 0;
