@@ -89,18 +89,17 @@ function unicodeSource(count: number): string {
 function expectLinearParsing(small: string, large: string, expectedError = true): void {
   parseCpuTime(large, expectedError);
   parseCpuTime(large, expectedError);
+  const limit = 18;
   let smallFastest = Infinity;
+  let largeFastest = Infinity;
+  // Interleave the sizes to sample similar CPU speeds. A faster small batch can undo an earlier pass.
   for (let run = 0; run < 5; run++) {
     smallFastest = Math.min(smallFastest, parseCpuTime(small, expectedError));
+    if (largeFastest / smallFastest >= limit) {
+      largeFastest = Math.min(largeFastest, parseCpuTime(large, expectedError));
+    }
   }
-
-  // A faster small sample could invalidate a pass. Once that baseline is fixed, only failures need another sample.
-  const limit = 18;
-  let fastestRatio = Infinity;
-  for (let run = 0; run < 5 && fastestRatio >= limit; run++) {
-    fastestRatio = Math.min(fastestRatio, parseCpuTime(large, expectedError) / smallFastest);
-  }
-  expect(fastestRatio).toBeLessThan(limit);
+  expect(largeFastest / smallFastest).toBeLessThan(limit);
 }
 
 function parseCpuTime(source: string, expectedError: boolean): number {
