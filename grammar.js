@@ -237,16 +237,18 @@ module.exports = grammar({
         '(',
         sep1(field('type', $._reference_type), '&'),
         ')',
-        field('value', choice(
-          $.primary_expression,
-          alias($._postfix_update_expression, $.update_expression),
-          alias($._unary_complement_expression, $.unary_expression),
-          $.cast_expression,
-          $.switch_expression,
-          $.lambda_expression,
-        )),
+        field('value', $._reference_cast_operand),
       ),
     )),
+
+    _reference_cast_operand: $ => choice(
+      $.primary_expression,
+      alias($._postfix_update_expression, $.update_expression),
+      alias($._unary_complement_expression, $.unary_expression),
+      $.cast_expression,
+      $.switch_expression,
+      $.lambda_expression,
+    ),
 
     assignment_expression: $ => prec.right(PREC.ASSIGN, seq(
       field('left', choice(
@@ -296,7 +298,7 @@ module.exports = grammar({
         seq(
           optional($.modifiers),
           field('right', $._unannotated_type),
-          field('name', choice($.identifier, alias('when', $.identifier), $.underscore_pattern)),
+          field('name', $._pattern_name),
         ),
         field('right', $._type),
         field('pattern', $.record_pattern),
@@ -506,10 +508,12 @@ module.exports = grammar({
       $.record_pattern,
     ),
 
+    _pattern_name: $ => choice($.identifier, alias('when', $.identifier), $.underscore_pattern),
+
     type_pattern: $ => seq(
       optional($.modifiers),
       $._unannotated_type,
-      choice($.identifier, alias('when', $.identifier), $.underscore_pattern),
+      $._pattern_name,
     ),
 
     // `A()` in a case label could also be a call, but a call is no constant expression.
