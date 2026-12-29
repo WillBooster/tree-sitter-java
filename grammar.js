@@ -76,6 +76,7 @@ module.exports = grammar({
   ],
 
   inline: $ => [
+    $._array_creation_tail,
     $._name,
     $._simple_type,
     $._primitive_type,
@@ -165,12 +166,7 @@ module.exports = grammar({
   word: $ => $.identifier,
 
   rules: {
-    program: $ => repeat($._toplevel_statement),
-
-    _toplevel_statement: $ => choice(
-      $.statement,
-      $.method_declaration,
-    ),
+    program: $ => repeat(choice($.statement, $.method_declaration)),
 
     _literal: $ => choice(
       $.decimal_integer_literal,
@@ -844,10 +840,7 @@ module.exports = grammar({
       $.type_list,
     ),
 
-    type_list: $ => seq(
-      $._type,
-      repeat(seq(',', $._type)),
-    ),
+    type_list: $ => commaSep1($._type),
 
     permits: $ => seq(
       'permits',
@@ -899,7 +892,7 @@ module.exports = grammar({
           field('constructor', choice($.this, $.super)),
         ),
         seq(
-          field('object', choice($.primary_expression)),
+          field('object', $.primary_expression),
           '.',
           field('type_arguments', optional($.type_arguments)),
           field('constructor', $.super),
@@ -935,11 +928,6 @@ module.exports = grammar({
       'interface',
       field('name', $.identifier),
       $._type_declaration_tail,
-    ),
-
-    _default_value: $ => seq(
-      'default',
-      field('value', $._element_value),
     ),
 
     interface_declaration: $ => seq(
@@ -1020,11 +1008,7 @@ module.exports = grammar({
     ),
 
     scoped_type_identifier: $ => seq(
-      choice(
-        alias($.identifier, $.type_identifier),
-        $.scoped_type_identifier,
-        $.generic_type,
-      ),
+      $._class_type,
       '.',
       repeat($.annotation),
       alias($.identifier, $.type_identifier),
@@ -1125,7 +1109,10 @@ module.exports = grammar({
 
     _method_tail: $ => seq(
       optional($.throws),
-      choice(field('body', $.block), seq(optional($._default_value), ';')),
+      choice(
+        field('body', $.block),
+        seq(optional(seq('default', field('value', $._element_value))), ';'),
+      ),
     ),
 
     compact_constructor_declaration: $ => seq(
