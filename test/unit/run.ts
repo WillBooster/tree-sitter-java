@@ -12,7 +12,7 @@ const KillMargin = 10_000;
 const RunInGroup = `
 exec 3<&0
 (
-  read -r <&3
+  TMOUT=0 read -r <&3
   trap "" TERM
   kill -TERM -- -$$
   sleep 0.5
