@@ -12,17 +12,17 @@ const KillMargin = 10_000;
 const RunInGroup = `
 exec 3<&0
 (
-  TMOUT=0 read -r <&3
+  TMOUT=0 read -r <&3 || :
   trap "" TERM
   kill -TERM -- -$$
   sleep 0.5
   kill -KILL -- -$$
 ) &
 watcher=$!
-"$@" </dev/null 3<&-
-status=$?
+status=0
+"$@" </dev/null 3<&- || status=$?
 kill "$watcher"
-wait "$watcher" 2>/dev/null
+wait "$watcher" 2>/dev/null || :
 exit "$status"
 `;
 
