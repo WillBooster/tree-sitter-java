@@ -13,13 +13,14 @@ const RunInGroup = `
 exec 3<&0
 trap "" TERM
 (
-  TMOUT=0 read -r <&3 || :
+  read -r -t "$1" <&3 || :
   kill -TERM -- -$$
   sleep 0.5
   kill -KILL -- -$$
 ) &
 watcher=$!
 trap - TERM
+shift
 status=0
 "$@" </dev/null 3<&- || status=$?
 kill -KILL "$watcher"
@@ -28,10 +29,13 @@ exit "$status"
 `;
 
 export function testCommand(name: string, command: [string, ...string[]], timeout: number): void {
+  const testTimeout = timeout + KillMargin;
   test(
     name,
     async () => {
-      const child = spawn('bash', ['-c', RunInGroup, 'bash', ...command], {
+      // An explicit read timeout overrides even a read-only TMOUT in a Bash startup file.
+      const watchSeconds = Math.ceil(testTimeout / 1000).toString();
+      const child = spawn('bash', ['-c', RunInGroup, 'bash', watchSeconds, ...command], {
         cwd: repositoryRoot,
         detached: true,
         // The CLI caches compiled parsers by language name in a directory shared by every checkout and reuses one that is
@@ -52,6 +56,6 @@ export function testCommand(name: string, command: [string, ...string[]], timeou
       expect(timedOut, output).toBe(false);
       expect(exitCode, output).toBe(0);
     },
-    timeout + KillMargin
+    testTimeout
   );
 }
