@@ -1,23 +1,45 @@
 #!/usr/bin/env bash
 
-# Parses real-world Java files cloned into examples/ and rewrites script/known-failures.txt, the list of
-# files that fail to parse. With --check, fails instead when that list would change.
-
 set -euo pipefail
 
 check=false
+parallel=false
 if [[ ${1-} == --check ]]; then
   check=true
+  # Only the test runner can stop the entire process group on interruption or timeout.
+  if [[ ${2-} == --private-process-group ]]; then
+    parallel=true
+  fi
 fi
 
-# Each example repository is pinned to a commit so that the list of failures changes only with the grammar.
-# Moving a pin requires running this script without --check to update the list. The checkouts under
-# examples/ belong to this script: local changes there are discarded so that the pinned files are parsed.
-# The hosts occasionally answer with a server error, so each fetch is retried in place.
+pids=()
 clone() {
+  if [[ $parallel == false ]]; then
+    prepareCheckout "$@"
+    return
+  fi
+  if ((${#pids[@]} == 6)); then
+    waitForCheckouts
+  fi
+  prepareCheckout "$@" &
+  pids+=("$!")
+}
+
+waitForCheckouts() {
+  local pid status=0
+  for pid in "${pids[@]}"; do
+    wait "$pid" || status=1
+  done
+  pids=()
+  return "$status"
+}
+
+# This script owns the checkouts under examples/ and discards local changes there.
+prepareCheckout() {
   local dir=examples/$1 url=$2 commit=$3
   shift 3
-  if [[ $(git -C "$dir" rev-parse --show-toplevel 2> /dev/null) != "$(pwd -P)/$dir" ]]; then
+  # Git can discover the parent repository after an interrupted initialization.
+  if [[ -L $dir || ! $(git -C "$dir" rev-parse --show-toplevel 2> /dev/null) -ef "$dir" ]]; then
     rm -rf "$dir"
     git init -q "$dir"
   fi
@@ -88,6 +110,10 @@ clone HattrickOrganizer https://github.com/ho-dev/HattrickOrganizer 42716f898d65
 # MIT; it tests a variable named `sealed` with `instanceof` inside parentheses.
 clone TravelLedger https://github.com/chefbeom/TravelLedger cab915aeb8e63e7b998927f646fc2a8306a15d22 \
   /backend/src/main/java/com/playdata/calen/account/security/SecondaryPinSessionSupport.java
+
+if [[ $parallel == true ]]; then
+  waitForCheckouts
+fi
 
 files=$(mktemp)
 output=$(mktemp)
