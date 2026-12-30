@@ -7,12 +7,23 @@ const repositoryRoot = path.resolve(import.meta.dirname, '../..');
 
 const KillMargin = 10_000;
 
-// Vitest can kill its worker immediately on Ctrl-C. The detached group leader must survive long
-// enough for Git to release its locks, then stop even a parser that ignores SIGTERM.
+// Vitest may kill its worker before it forwards Ctrl-C. The stdin pipe still closes, so the
+// watcher can give Git time to release locks before killing parsers that ignore SIGTERM.
 const RunInGroup = `
-trap 'trap "" TERM; sleep 0.5; kill -KILL -- -$$' TERM
-"$@" &
-wait "$!"
+exec 3<&0
+(
+  read -r <&3
+  trap "" TERM
+  kill -TERM -- -$$
+  sleep 0.5
+  kill -KILL -- -$$
+) &
+watcher=$!
+"$@" </dev/null 3<&-
+status=$?
+kill "$watcher"
+wait "$watcher" 2>/dev/null
+exit "$status"
 `;
 
 export function testCommand(name: string, command: [string, ...string[]], timeout: number): void {
@@ -26,36 +37,17 @@ export function testCommand(name: string, command: [string, ...string[]], timeou
         // newer than the sources, so another checkout's parser could be tested instead of this one, also through a
         // TREE_SITTER_LIBDIR set in the environment.
         env: { ...process.env, TREE_SITTER_LIBDIR: `${repositoryRoot}/.tmp/tree-sitter-lib` },
-        stdio: ['ignore', 'pipe', 'pipe'],
       });
       let output = '';
       child.stdout.on('data', (data) => (output += data));
       child.stderr.on('data', (data) => (output += data));
-      const killGroup = (): void => {
-        try {
-          process.kill(-child.pid!, 'SIGTERM');
-        } catch {
-          // The group has already exited.
-        }
-      };
-      // The group no longer receives the terminal's Ctrl-C, so the runner forwards its own end to it.
-      const onSignal = (signal: NodeJS.Signals): void => {
-        killGroup();
-        process.kill(process.pid, signal);
-      };
-      process.on('exit', killGroup);
-      process.once('SIGINT', onSignal);
-      process.once('SIGTERM', onSignal);
       let timedOut = false;
       const timer = setTimeout(() => {
         timedOut = true;
-        killGroup();
+        child.stdin.end();
       }, timeout);
       const exitCode = await new Promise((resolve) => child.on('close', resolve));
       clearTimeout(timer);
-      process.off('exit', killGroup);
-      process.off('SIGINT', onSignal);
-      process.off('SIGTERM', onSignal);
       expect(timedOut, output).toBe(false);
       expect(exitCode, output).toBe(0);
     },
