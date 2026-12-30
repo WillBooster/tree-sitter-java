@@ -6,24 +6,26 @@ import { expect, test } from 'vitest';
 const repositoryRoot = path.resolve(import.meta.dirname, '../..');
 
 const KillMargin = 10_000;
-const ShutdownGrace = 500;
 
-export function testCommand(
-  name: string,
-  command: [string, ...string[]],
-  timeout: number,
-  options: { env?: Record<string, string>; check?: (output: string) => void } = {}
-): void {
+// Vitest can kill its worker immediately on Ctrl-C. The detached group leader must survive long
+// enough for Git to release its locks, then stop even a parser that ignores SIGTERM.
+const RunInGroup = `
+trap 'trap "" TERM; sleep 0.5; kill -KILL -- -$$' TERM
+"$@" &
+wait "$!"
+`;
+
+export function testCommand(name: string, command: [string, ...string[]], timeout: number): void {
   test(
     name,
     async () => {
-      const child = spawn(command[0], command.slice(1), {
+      const child = spawn('bash', ['-c', RunInGroup, 'bash', ...command], {
         cwd: repositoryRoot,
         detached: true,
         // The CLI caches compiled parsers by language name in a directory shared by every checkout and reuses one that is
         // newer than the sources, so another checkout's parser could be tested instead of this one, also through a
         // TREE_SITTER_LIBDIR set in the environment.
-        env: { ...process.env, TREE_SITTER_LIBDIR: `${repositoryRoot}/.tmp/tree-sitter-lib`, ...options.env },
+        env: { ...process.env, TREE_SITTER_LIBDIR: `${repositoryRoot}/.tmp/tree-sitter-lib` },
         stdio: ['ignore', 'pipe', 'pipe'],
       });
       let output = '';
@@ -31,10 +33,7 @@ export function testCommand(
       child.stderr.on('data', (data) => (output += data));
       const killGroup = (): void => {
         try {
-          // Git needs time to remove its index lock. The exit hook cannot await a timer.
           process.kill(-child.pid!, 'SIGTERM');
-          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ShutdownGrace);
-          process.kill(-child.pid!, 'SIGKILL');
         } catch {
           // The group has already exited.
         }
@@ -59,7 +58,6 @@ export function testCommand(
       process.off('SIGTERM', onSignal);
       expect(timedOut, output).toBe(false);
       expect(exitCode, output).toBe(0);
-      options.check?.(output);
     },
     timeout + KillMargin
   );
