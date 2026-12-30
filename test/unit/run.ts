@@ -7,21 +7,22 @@ const repositoryRoot = path.resolve(import.meta.dirname, '../..');
 
 const KillMargin = 10_000;
 
-// Vitest may kill its worker before it forwards Ctrl-C. The stdin pipe still closes, so the
-// watcher can give Git time to release locks before killing parsers that ignore SIGTERM.
+// Vitest may kill the worker before it forwards Ctrl-C. Only the watcher ignores the
+// launcher's SIGTERM so it can detect EOF and give Git time to release locks.
 const RunInGroup = `
 exec 3<&0
+trap "" TERM
 (
   TMOUT=0 read -r <&3 || :
-  trap "" TERM
   kill -TERM -- -$$
   sleep 0.5
   kill -KILL -- -$$
 ) &
 watcher=$!
+trap - TERM
 status=0
 "$@" </dev/null 3<&- || status=$?
-kill "$watcher"
+kill -KILL "$watcher"
 wait "$watcher" 2>/dev/null || :
 exit "$status"
 `;
