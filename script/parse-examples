@@ -72,7 +72,6 @@ prepareCheckout() {
 }
 
 cd "$(dirname "$0")/.."
-export TREE_SITTER_LIBDIR=$PWD/.tmp/tree-sitter-lib
 
 clone RxJava https://github.com/ReactiveX/RxJava 846acd6921acf906b1cc0e42c6cebf75b474744e
 clone guava https://github.com/google/guava 6b3a8d7498a7fde122967ba37a023ba3dcb47792

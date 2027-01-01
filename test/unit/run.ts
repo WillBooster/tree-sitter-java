@@ -40,7 +40,6 @@ export function testCommand(name: string, command: [string, ...string[]], timeou
       const child = spawn('bash', ['-c', RunInGroup, 'bash', watchSeconds, ...command], {
         cwd: repositoryRoot,
         detached: true,
-        env: { ...process.env, TREE_SITTER_LIBDIR: `${repositoryRoot}/.tmp/tree-sitter-lib` },
       });
       let output = '';
       child.stdout.on('data', (data) => (output += data));
